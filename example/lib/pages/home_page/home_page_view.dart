@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
+import 'package:ui_peripheral_agent_example/theme/theme.dart';
+
+class HomePageView extends StatelessWidget {
+  const HomePageView({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('Peripheral Agent Status:' 'Offline'),
+          const SizedBox(
+            height: 20,
+          ),
+          GeneralButton(
+            onPressed: () {},
+            style: ECPButtonStyles.primaryButtonStyle,
+            buttonHeight: 40,
+            buttonWidth: 200,
+            child: const Text('Scan'),
+          ),
+          const SizedBox(
+            height: 20,
+          ),
+          GeneralButton(
+            onPressed: () {},
+            style: ECPButtonStyles.primaryButtonStyle,
+            buttonHeight: 40,
+            buttonWidth: 200,
+            child: const Text('Print'),
+          ),
+        ],
+      ),
+    );
+  }
+}
