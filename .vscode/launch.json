@@ -1,0 +1,11 @@
+{
+  "configurations": [
+    {
+      "name": "Flutter (example\\lib\\main.dart)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "example",
+      "program": "lib\\main.dart"
+    }
+  ]
+}

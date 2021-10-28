@@ -3,9 +3,7 @@ import 'package:ui_peripheral_agent_example/app/app.dart';
 import 'app/app_bloc_observer.dart';
 import 'package:bloc/bloc.dart';
 
-
 void main() {
   runApp(const App());
   Bloc.observer = AppBlocObserver();
-
 }

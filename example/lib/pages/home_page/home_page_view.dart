@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
 
@@ -26,7 +27,12 @@ class HomePageView extends StatelessWidget {
             height: 20,
           ),
           GeneralButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.popAndPushNamed(
+                context,
+                AppRouting.printing,
+              );
+            },
             style: ECPButtonStyles.primaryButtonStyle,
             buttonHeight: 40,
             buttonWidth: 200,
