@@ -17,7 +17,12 @@ class HomePageView extends StatelessWidget {
             height: 20,
           ),
           GeneralButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.popAndPushNamed(
+                context,
+                AppRouting.scanning,
+              );
+            },
             style: ECPButtonStyles.primaryButtonStyle,
             buttonHeight: 40,
             buttonWidth: 200,
