@@ -3,6 +3,8 @@ import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
 
+import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+
 List<DropdownMenuItem<String>> get dropdownItems {
   List<DropdownMenuItem<String>> menuItems = [
     const DropdownMenuItem(
@@ -10,7 +12,7 @@ List<DropdownMenuItem<String>> get dropdownItems {
         value: "This is printing example 1"),
     const DropdownMenuItem(
         child: Text("Receipt Example"),
-        value: "Receipt\n\nDiet Coke .... 1.00\n\nTotal: 1.00"),
+        value: "Receipt\r\nDiet Coke .... 1.00\r\nTotal: 1.00"),
     const DropdownMenuItem(
         child: Text("Flutter Info"),
         value: "Flutter is a cross-platform UI toolkit that is designed"
@@ -32,6 +34,24 @@ class _PrintingPageState extends State<PrintingPage> {
   String selectedValue = "This is printing example 1";
   String fieldValue = "Nothing Entered";
   final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    openPrinter();
+  }
+
+  void closePrinter() async {
+    await UiPeripheralAgent.closePrinter;
+  }
+
+  void openPrinter() async {
+    await UiPeripheralAgent.openPrinter;
+  }
+
+  void printText(String message) async {
+    await UiPeripheralAgent.sendToPrinter(message);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +78,9 @@ class _PrintingPageState extends State<PrintingPage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Row(
-                  children: const [Text('Status: Unavailable')],
-                ),
+                // Row(
+                //   children: const [Text('Status: Unavailable')],
+                // ),
                 Container(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
@@ -75,8 +95,7 @@ class _PrintingPageState extends State<PrintingPage> {
                           items: dropdownItems),
                       GeneralButton(
                         onPressed: () {
-                          // ignore: avoid_print
-                          print(selectedValue);
+                          printText(selectedValue);
                         },
                         style: ECPButtonStyles.primaryButtonStyle,
                         buttonHeight: 40.0,
@@ -117,8 +136,7 @@ class _PrintingPageState extends State<PrintingPage> {
                       ),
                       GeneralButton(
                         onPressed: () {
-                          // ignore: avoid_print
-                          print(fieldValue);
+                          printText(fieldValue);
                         },
                         style: ECPButtonStyles.primaryButtonStyle,
                         buttonHeight: 40.0,
@@ -133,10 +151,9 @@ class _PrintingPageState extends State<PrintingPage> {
                   alignment: Alignment.bottomCenter,
                   child: GeneralButton(
                     onPressed: () {
-                      Navigator.popAndPushNamed(
-                        context,
-                        AppRouting.home,
-                      );
+                      closePrinter();
+                      Navigator.pushNamedAndRemoveUntil(context,
+                          AppRouting.home, (Route<dynamic> route) => false);
                     },
                     style: ECPButtonStyles.primaryButtonStyle,
                     buttonHeight: 40.0,
