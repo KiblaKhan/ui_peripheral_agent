@@ -66,6 +66,7 @@ class _PrintingPageState extends State<PrintingPage> {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         home: Scaffold(
+          resizeToAvoidBottomInset: false,
           appBar: AppBar(
             backgroundColor: UiuxColours.appBarColour,
             centerTitle: true,
@@ -73,96 +74,96 @@ class _PrintingPageState extends State<PrintingPage> {
               "Printing Page",
             ),
           ),
-          body: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Row(
-                //   children: const [Text('Status: Unavailable')],
-                // ),
-                Container(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    children: [
-                      DropdownButton(
-                          value: selectedValue,
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              selectedValue = newValue!;
-                            });
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Card(
+                color: Colors.grey.shade100,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(2.0),
+                      child: Scrollbar(
+                        isAlwaysShown: true,
+                        controller: _scrollController,
+                        thickness: 8.0,
+                        child: TextField(
+                          scrollController: _scrollController,
+                          enableInteractiveSelection: true,
+                          onChanged: (text) {
+                            fieldValue = text;
                           },
-                          items: dropdownItems),
-                      GeneralButton(
-                        onPressed: () {
-                          printText(selectedValue);
-                        },
-                        style: ECPButtonStyles.primaryButtonStyle,
-                        buttonHeight: 40.0,
-                        buttonWidth: 100.0,
-                        child: const Text('Print'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20.0),
-                Card(
-                  color: Colors.grey.shade100,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: Scrollbar(
-                          isAlwaysShown: true,
-                          controller: _scrollController,
-                          thickness: 8.0,
-                          child: TextField(
-                            scrollController: _scrollController,
-                            enableInteractiveSelection: true,
-                            onChanged: (text) {
-                              fieldValue = text;
-                            },
-                            maxLines: 3,
-                            minLines: 3,
-                            keyboardType: TextInputType.multiline,
-                            decoration: const InputDecoration(
-                                fillColor: Colors.white,
-                                filled: true,
-                                contentPadding: EdgeInsets.all(10),
-                                border: OutlineInputBorder(),
-                                hintText: "Enter your text here"),
-                          ),
+                          maxLines: 3,
+                          minLines: 3,
+                          keyboardType: TextInputType.multiline,
+                          decoration: const InputDecoration(
+                              fillColor: Colors.white,
+                              filled: true,
+                              contentPadding: EdgeInsets.all(10),
+                              border: OutlineInputBorder(),
+                              hintText: "Enter your text here"),
                         ),
                       ),
-                      GeneralButton(
-                        onPressed: () {
-                          printText(fieldValue);
+                    ),
+                    GeneralButton(
+                      onPressed: () {
+                        printText(fieldValue);
+                      },
+                      style: ECPButtonStyles.primaryButtonStyle,
+                      buttonHeight: 40.0,
+                      buttonWidth: 100.0,
+                      child: const Text('Print'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20.0),
+              Container(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    DropdownButton(
+                        value: selectedValue,
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            selectedValue = newValue!;
+                          });
                         },
-                        style: ECPButtonStyles.primaryButtonStyle,
-                        buttonHeight: 40.0,
-                        buttonWidth: 100.0,
-                        child: const Text('Print'),
-                      ),
-                    ],
-                  ),
+                        items: dropdownItems),
+                    GeneralButton(
+                      onPressed: () {
+                        printText(selectedValue);
+                      },
+                      style: ECPButtonStyles.primaryButtonStyle,
+                      buttonHeight: 40.0,
+                      buttonWidth: 100.0,
+                      child: const Text('Print'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 50.0),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: GeneralButton(
-                    onPressed: () {
-                      closePrinter();
-                      Navigator.pushNamedAndRemoveUntil(context,
-                          AppRouting.home, (Route<dynamic> route) => false);
-                    },
-                    style: ECPButtonStyles.primaryButtonStyle,
-                    buttonHeight: 40.0,
-                    buttonWidth: 200.0,
-                    child: const Text('Home'),
-                  ),
+              ),
+              const SizedBox(height: 50.0),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    GeneralButton(
+                      onPressed: () {
+                        closePrinter();
+                        Navigator.pushNamedAndRemoveUntil(context,
+                            AppRouting.home, (Route<dynamic> route) => false);
+                      },
+                      style: ECPButtonStyles.primaryButtonStyle,
+                      buttonHeight: 40.0,
+                      buttonWidth: 200.0,
+                      child: const Text('Home'),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 20),
+            ],
           ),
         ),
       ),
