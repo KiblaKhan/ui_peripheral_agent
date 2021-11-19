@@ -4,13 +4,12 @@ import 'dart:developer';
 import 'package:flutter/services.dart';
 
 class UiPeripheralAgent {
+  static final _uiPeripheralAgent = UiPeripheralAgent._internal();
+  factory UiPeripheralAgent() {
+    return _uiPeripheralAgent;
+  }
   UiPeripheralAgent._internal() {
     log('UIPeripheralAgent initialising');
-    // Note: Actual initialisation performed on Native layer as the service is
-    // attached
-
-    // Note: Currently no response from PA when being initialised so the
-    // native layer won't deliver an event for this
 
     // Associate stream from native event channel
     _responseStream = _eventChannel.receiveBroadcastStream();
@@ -23,14 +22,8 @@ class UiPeripheralAgent {
       _onError(error);
     });
 
-    // Stream to broadcast events to client
+    // Stream to broadcast events back to the client
     responseStream = _eventController.stream.asBroadcastStream();
-  }
-
-  // UIPeripheralAgent is a singleton
-  static final _uiPeripheralAgent = UiPeripheralAgent._internal();
-  factory UiPeripheralAgent() {
-    return _uiPeripheralAgent;
   }
 
   // Build comms channels between Dart and native layer
@@ -51,7 +44,6 @@ class UiPeripheralAgent {
     if (event == null) return;
 
     // Dispatch event to Flutter layer
-
     _eventController.sink.add(event);
   }
 
@@ -61,40 +53,58 @@ class UiPeripheralAgent {
     log('Error communicating with native layer: ${error.toString()}');
   }
 
-  // Printing Functionality
-  static Future<String?> get closePrinter async {
-    final String? result = await _methodChannel.invokeMethod('closePrinter');
-    return result;
+  static Future<void> openSession(
+    String sessionId,
+    List<String> peripheralList,
+  ) async {
+    await _methodChannel.invokeMethod('openSession', {
+      'sessionId': sessionId,
+      'peripheralList': peripheralList,
+    });
   }
 
-  static Future<String?> get openPrinter async {
-    final String? result = await _methodChannel.invokeMethod('openPrinter');
-    return result;
+  static Future<void> printNormal(String peripheral, String message) async {
+    await _methodChannel.invokeMethod('printNormal', {
+      'peripheral': peripheral,
+      'text': message,
+    });
   }
 
-  static Future<void> sendToPrinter(String message) async {
-    await _methodChannel.invokeMethod('sendToPrinter', {'text': message});
+  static Future<void> openPeripheral(String peripheral) async {
+    log('ANDY: requesting openPeripheral with peripheralId $peripheral');
+    await _methodChannel.invokeMethod('openPeripheral', {
+      'peripheral': peripheral,
+    });
   }
 
-  // Scanning Functionality
-  static Future<String?> get closeScanner async {
-    final String? result = await _methodChannel.invokeMethod('closeScanner');
-    return result;
+  static Future<void> closePeripheral(String peripheral) async {
+    await _methodChannel.invokeMethod('closePeripheral', {
+      'peripheral': peripheral,
+    });
   }
 
-  static Future<String?> get disableScanner async {
-    final String? result = await _methodChannel.invokeMethod('disableScanner');
-    return result;
+  static Future<void> claimPeripheral(String peripheral) async {
+    await _methodChannel.invokeMethod('claimPeripheral', {
+      'peripheral': peripheral,
+    });
   }
 
-  static Future<String?> get enableScanner async {
-    final String? result = await _methodChannel.invokeMethod('enableScanner');
-    return result;
+  static Future<void> releasePeripheral(String peripheral) async {
+    await _methodChannel.invokeMethod('releasePeripheral', {
+      'peripheral': peripheral,
+    });
   }
 
-  static Future<String?> get openScanner async {
-    final String? result = await _methodChannel.invokeMethod('openScanner');
-    return result;
+  static Future<void> enablePeripheral(String peripheral) async {
+    await _methodChannel.invokeMethod('enablePeripheral', {
+      'peripheral': peripheral,
+    });
+  }
+
+  static Future<void> disablePeripheral(String peripheral) async {
+    await _methodChannel.invokeMethod('disablePeripheral', {
+      'peripheral': peripheral,
+    });
   }
 
   // Close down all resources

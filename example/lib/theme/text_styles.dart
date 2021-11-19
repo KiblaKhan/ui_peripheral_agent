@@ -1,4 +1,3 @@
-
 // coverage:ignore-file
 part of 'theme.dart';
 

@@ -10,15 +10,18 @@ import android.util.Log
 import androidx.annotation.NonNull
 
 import com.google.gson.Gson
-import com.tgcs.ecp.MessageType
-import com.tgcs.ecp.event.common.*
-import com.tgcs.ecp.event.printer.PrinterPrintNormalRequestEvent
-import com.tgcs.ecp.event.printer.PrinterStatusResponseEvent
-import com.tgcs.ecp.event.scanner.ScannerDataResponseEvent
-import com.tgcs.ecp.event.scanner.ScannerStatusResponseEvent
+import com.tgcs.ecp.message.MessageType
+import com.tgcs.ecp.message.common.*
+import com.tgcs.ecp.message.printer.PrintNormalRequest
+import com.tgcs.ecp.message.printer.PrinterStatusUpdateEvent
+import com.tgcs.ecp.message.printer.PrinterOutputCompleteResponse
+import com.tgcs.ecp.message.scanner.ScanDataEvent
+import com.tgcs.ecp.message.scanner.ScannerStatusUpdateEvent
+import com.tgcs.ecp.message.session.SessionOpenRequest
+import com.tgcs.ecp.message.session.SessionOpenResponse
 
-import com.tgcs.ecp.handler.createAndroidEventMessage
-import com.tgcs.ecp.handler.PeripheralEventHandler
+import com.tgcs.ecp.touchpoint.handler.createAndroidMessage
+import com.tgcs.ecp.handler.PeripheralMessageHandler
 
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -67,16 +70,24 @@ class UiPeripheralAgentPlugin:
   override fun onMethodCall(@NonNull call: MethodCall, @NonNull result: Result) {
     Log.d("UIPA", "onMethodCall " + call.method)
 
-    when (call.method) {
-      "openPrinter" -> serviceRequest.send(PeripheralOpenRequestEvent("PRINTER1").createAndroidEventMessage())
-      "sendToPrinter" -> serviceRequest.send(PrinterPrintNormalRequestEvent(
-          "PRINTER1", (call.argument<String>("text") ?: "--Missing Text--"), 0).createAndroidEventMessage())
-      "closePrinter" -> serviceRequest.send(PeripheralCloseRequestEvent("PRINTER1").createAndroidEventMessage())
+    val peripheralList = call.argument<List<String>>("peripheralList")
+    val peripheral = call.argument<String>("peripheral")
+    val printText = call.argument<String>("text")
+    val sessionId = call.argument<String>("sessionId")
 
-      "openScanner" -> serviceRequest.send(PeripheralOpenRequestEvent("SCANNER1").createAndroidEventMessage())
-      "enableScanner" -> serviceRequest.send(PeripheralEnableRequestEvent("SCANNER1").createAndroidEventMessage())
-      "disableScanner" -> serviceRequest.send(PeripheralDisableRequestEvent("SCANNER1").createAndroidEventMessage())
-      "closeScanner" -> serviceRequest.send(PeripheralCloseRequestEvent("SCANNER1").createAndroidEventMessage())
+    when (call.method) {
+      "openSession" -> serviceRequest.send(SessionOpenRequest(peripheralList!!, sessionId!!).createAndroidMessage())
+
+      "printNormal" -> serviceRequest.send(PrintNormalRequest(peripheral!!, printText!!).createAndroidMessage())
+
+      "enablePeripheral" -> serviceRequest.send(PeripheralEnableRequest(peripheral!!).createAndroidMessage())
+      "disablePeripheral" -> serviceRequest.send(PeripheralDisableRequest(peripheral!!).createAndroidMessage())
+
+      "openPeripheral" -> serviceRequest.send(PeripheralOpenRequest(peripheral!!).createAndroidMessage())
+      "closePeripheral" -> serviceRequest.send(PeripheralCloseRequest(peripheral!!).createAndroidMessage())
+
+      "claimPeripheral" -> serviceRequest.send(PeripheralClaimRequest(peripheral!!).createAndroidMessage())
+      "releasePeripheral" -> serviceRequest.send(PeripheralReleaseRequest(peripheral!!).createAndroidMessage())
 
       else -> {
         result.error("UIPA", "Unknown Service Request", call.method)
@@ -91,7 +102,7 @@ class UiPeripheralAgentPlugin:
 
   // New client subscription, associate EventSink for outbound messages
   override fun onListen(arguments: Any?, eventSink: EventChannel.EventSink?) {
-    responseEventSink = eventSink;
+    responseEventSink = eventSink
   }
 
   // Response handler for incoming messages from Peripheral Agent
@@ -99,34 +110,78 @@ class UiPeripheralAgentPlugin:
   ) : Handler() {
     // TODO: Fix Handler() deprecation
 
-    val handler = PeripheralEventHandler()
+    val handler = PeripheralMessageHandler()
 
     init {
-      handler.registerHandler<PrinterStatusResponseEvent> {        
-        Log.d("UIPA", "Printer status: " + it.printerStatus.toString())
-        var response = UIPeripheralAgentResponse("PRINTER", "STATUS", it.printerStatus.toString());
-        val json = gson.toJson(response)
-        responseEventSink?.success(json);
-      }
-
-      handler.registerHandler<ScannerDataResponseEvent> {
-        Log.d("UIPA","Scanned Data - type: " + it.type + " data: " + it.data)
-        var response = UIPeripheralAgentResponse("SCANNER", "DATA", it.type + ',' + it.data)
+      handler.registerHandler<SessionOpenResponse> {        
+        Log.d("UIPA", "Session Open")
+        var response = UIPeripheralAgentResponse("", "SESSION", "OPEN", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
-      handler.registerHandler<ScannerStatusResponseEvent> {
-        Log.d("UIPA","Scanner status: " + it.scannerStatus.toString())
-        var response = UIPeripheralAgentResponse("SCANNER", "STATUS", it.scannerStatus.toString());
+
+      handler.registerHandler<PeripheralOpenResponse> {
+        Log.d("UIPA", "Peripheral open response received - (peripheralId: " + it.peripheralId + ")")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "OPENED", it.peripheralId)
         val json = gson.toJson(response)
-        responseEventSink?.success(json);
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<PeripheralEnableResponse> {
+        Log.d("UIPA", "Peripheral enable response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "ENABLED", it.peripheralId)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<PeripheralCloseResponse> {
+        Log.d("UIPA", "Peripheral close response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLOSED", it.peripheralId)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<PeripheralDisableResponse> {
+        Log.d("UIPA", "Peripheral disable response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "DISABLED", it.peripheralId)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }      
+
+      handler.registerHandler<PeripheralClaimResponse> {
+        Log.d("UIPA", "Peripheral claim response receied") 
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLAIMED", it.peripheralId)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<PeripheralReleaseResponse> {
+        Log.d("UIPA", "Peripheral release response receied") 
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "RELEASED", it.peripheralId)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
       }
 
-      handler.registerHandler<PeripheralOpenResponseEvent> {
-        Log.d("UIPA", "Peripheral open response received")
-        var response = UIPeripheralAgentResponse("PERIPHERAL", "OPEN", "");
+      handler.registerHandler<PrinterStatusUpdateEvent> {        
+        Log.d("UIPA", "Printer status: " + it.status.toString())
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PRINTER", "STATUS", it.status.toString())
         val json = gson.toJson(response)
-        responseEventSink?.success(json);
+        responseEventSink?.success(json)
+      }      
+      handler.registerHandler<PrinterOutputCompleteResponse> {
+        Log.d("UIPA", "Printer output complete response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PRINTER", "COMPLETE", it.peripheralId)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+
+      handler.registerHandler<ScannerStatusUpdateEvent> {
+        Log.d("UIPA","Scanner status: " + it.status.toString())
+        var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "STATUS", it.status.toString())
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<ScanDataEvent> {
+        Log.d("UIPA","Scanned Data - type: " + it.labelType + " data: " + it.data)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "DATA", it.labelType + ',' + it.data)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
       }
     }
     override fun handleMessage(message: Message) {
@@ -141,17 +196,9 @@ class UiPeripheralAgentPlugin:
       Log.d("UIPA", "onServiceConnected")
       serviceRequest = Messenger(service)
 
-      val bundle = Bundle()
-      bundle.putStringArrayList(
-        "requiredPeripherals",
-        ArrayList(listOf("SCANNER1", "PRINTER1"))
-      )
-      bundle.putString("consumerId", "mobile-pos-1")
-
       val message = Message()
-      message.what = MessageType.INIT.ordinal
+      message.what = -1
       message.replyTo = serviceResponse
-      message.obj = bundle
 
       Log.d("UIPA", "Sending INIT to service")
       serviceRequest.send(message)

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Generic button which will be used in the whole application
-/// In the future we will add new fields for button customisation
 class GeneralButton extends StatelessWidget {
   const GeneralButton({
     Key? key,

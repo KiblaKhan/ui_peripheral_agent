@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
+import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+import 'package:ui_peripheral_agent_example/app/app_peripherals.dart';
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
 
-import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
-
 List<DropdownMenuItem<String>> get dropdownItems {
   List<DropdownMenuItem<String>> menuItems = [
     const DropdownMenuItem(
-        child: Text("This is printing example 1"),
-        value: "This is printing example 1"),
+      child: Text("This is printing example 1"),
+      value: "This is printing example 1",
+    ),
     const DropdownMenuItem(
-        child: Text("Receipt Example"),
-        value: "Receipt\r\nDiet Coke .... 1.00\r\nTotal: 1.00"),
+      child: Text("Receipt Example"),
+      value: "Receipt\r\nDiet Coke .... 1.00\r\nTotal: 1.00",
+    ),
     const DropdownMenuItem(
-        child: Text("Flutter Info"),
-        value: "Flutter is a cross-platform UI toolkit that is designed"
-            " to allow code reuse across operating systems such as iOS and "
-            "Android, while also allowing applications to interface "
-            "directly with underlying platform services."),
+      child: Text("Flutter Info"),
+      value: "Flutter is a cross-platform UI toolkit that is designed"
+          " to allow code reuse across operating systems such as iOS and "
+          "Android, while also allowing applications to interface "
+          "directly with underlying platform services.",
+    ),
   ];
   return menuItems;
 }
@@ -38,23 +43,40 @@ class _PrintingPageState extends State<PrintingPage> {
   @override
   void initState() {
     super.initState();
-    openPrinter();
   }
 
-  void closePrinter() async {
-    await UiPeripheralAgent.closePrinter;
+  void openPeripheral(String peripheral) async {
+    await UiPeripheralAgent.openPeripheral(peripheral);
   }
 
-  void openPrinter() async {
-    await UiPeripheralAgent.openPrinter;
+  void closePeripheral(String peripheral) async {
+    await UiPeripheralAgent.closePeripheral(peripheral);
   }
 
-  void printText(String message) async {
-    await UiPeripheralAgent.sendToPrinter(message);
+  void claimPeripheral(String peripheral) async {
+    await UiPeripheralAgent.claimPeripheral(peripheral);
+  }
+
+  void releasePeripheral(String peripheral) async {
+    await UiPeripheralAgent.releasePeripheral(peripheral);
+  }
+
+  void enablePeripheral(peripheral) async {
+    await UiPeripheralAgent.enablePeripheral(peripheral);
+  }
+
+  void disablePeripheral(String peripheral) async {
+    await UiPeripheralAgent.disablePeripheral(peripheral);
+  }
+
+  void printNormal(String peripheral, String message) async {
+    await UiPeripheralAgent.printNormal(peripheral, message);
   }
 
   @override
   Widget build(BuildContext context) {
+    var peripheralCubit = BlocProvider.of<PrinterCubit>(context);
+    peripheralCubit.openPeripheral();
     return GestureDetector(
       onTap: () {
         FocusScopeNode currentFocus = FocusScope.of(context);
@@ -63,110 +85,214 @@ class _PrintingPageState extends State<PrintingPage> {
           currentFocus.unfocus();
         }
       },
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          resizeToAvoidBottomInset: false,
-          appBar: AppBar(
-            backgroundColor: UiuxColours.appBarColour,
-            centerTitle: true,
-            title: const Text(
-              "Printing Page",
-            ),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          backgroundColor: UiuxColours.appBarColour,
+          centerTitle: true,
+          title: const Text(
+            "Printing Page",
           ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Card(
-                color: Colors.grey.shade100,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(2.0),
-                      child: Scrollbar(
-                        isAlwaysShown: true,
-                        controller: _scrollController,
-                        thickness: 8.0,
-                        child: TextField(
-                          scrollController: _scrollController,
-                          enableInteractiveSelection: true,
-                          onChanged: (text) {
-                            fieldValue = text;
-                          },
-                          maxLines: 3,
-                          minLines: 3,
-                          keyboardType: TextInputType.multiline,
-                          decoration: const InputDecoration(
-                              fillColor: Colors.white,
-                              filled: true,
-                              contentPadding: EdgeInsets.all(10),
-                              border: OutlineInputBorder(),
-                              hintText: "Enter your text here"),
+        ),
+        body: SafeArea(
+          child: BlocConsumer<PrinterCubit, PeripheralState>(
+            listener: (context, state) {
+              // TODO: implement listener
+            },
+            builder: (context, state) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GeneralButton(
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 80.0,
+                        child: const Text(
+                          'Claim',
+                          style: TextStyle(
+                            fontSize: 12.0,
+                          ),
                         ),
-                      ),
-                    ),
-                    GeneralButton(
-                      onPressed: () {
-                        printText(fieldValue);
-                      },
-                      style: ECPButtonStyles.primaryButtonStyle,
-                      buttonHeight: 40.0,
-                      buttonWidth: 100.0,
-                      child: const Text('Print'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20.0),
-              Container(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  children: [
-                    DropdownButton(
-                        value: selectedValue,
-                        onChanged: (String? newValue) {
+                        buttonDisabled:
+                            peripheralCubit.state is! PeripheralOpened,
+                        onPressed: () {
                           setState(() {
-                            selectedValue = newValue!;
+                            claimPeripheral(peripheralCubit.peripheralId);
                           });
                         },
-                        items: dropdownItems),
-                    GeneralButton(
-                      onPressed: () {
-                        printText(selectedValue);
-                      },
-                      style: ECPButtonStyles.primaryButtonStyle,
-                      buttonHeight: 40.0,
-                      buttonWidth: 100.0,
-                      child: const Text('Print'),
+                      ),
+                      const SizedBox(width: 5.0),
+                      GeneralButton(
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 80.0,
+                        child: const Text(
+                          'Enable',
+                          style: TextStyle(
+                            fontSize: 12.0,
+                          ),
+                        ),
+                        buttonDisabled:
+                            peripheralCubit.state is! PeripheralClaimed,
+                        onPressed: () {
+                          setState(() {
+                            enablePeripheral(peripheralCubit.peripheralId);
+                          });
+                        },
+                      ),
+                      const SizedBox(width: 5.0),
+                      GeneralButton(
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 80.0,
+                        child: const Text(
+                          'Disable',
+                          style: TextStyle(
+                            fontSize: 12.0,
+                          ),
+                        ),
+                        buttonDisabled:
+                            peripheralCubit.state is! PeripheralEnabled,
+                        onPressed: () {
+                          setState(() {
+                            disablePeripheral(peripheralCubit.peripheralId);
+                          });
+                        },
+                      ),
+                      const SizedBox(width: 5.0),
+                      GeneralButton(
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 80.0,
+                        child: const Text(
+                          'Release',
+                          style: TextStyle(
+                            fontSize: 12.0,
+                          ),
+                        ),
+                        buttonDisabled:
+                            peripheralCubit.state is! PeripheralClaimed,
+                        onPressed: () {
+                          setState(() {
+                            releasePeripheral(peripheralCubit.peripheralId);
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20.0),
+                  Card(
+                    color: Colors.grey.shade100,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(2.0),
+                          child: Scrollbar(
+                            isAlwaysShown: true,
+                            controller: _scrollController,
+                            thickness: 8.0,
+                            child: TextField(
+                              scrollController: _scrollController,
+                              enableInteractiveSelection: true,
+                              onChanged: (text) {
+                                fieldValue = text;
+                              },
+                              maxLines: 3,
+                              minLines: 3,
+                              keyboardType: TextInputType.multiline,
+                              decoration: const InputDecoration(
+                                fillColor: Colors.white,
+                                filled: true,
+                                contentPadding: EdgeInsets.all(10),
+                                border: OutlineInputBorder(),
+                                hintText: "Enter your text here",
+                              ),
+                            ),
+                          ),
+                        ),
+                        GeneralButton(
+                          onPressed: () {
+                            printNormal(
+                                peripheralCubit.peripheralId, fieldValue);
+                          },
+                          buttonDisabled:
+                              peripheralCubit.state is! PeripheralEnabled,
+                          style: ECPButtonStyles.primaryButtonStyle,
+                          buttonHeight: 40.0,
+                          buttonWidth: 100.0,
+                          child: const Text('Print'),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 50.0),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    GeneralButton(
-                      onPressed: () {
-                        closePrinter();
-                        Navigator.pushNamedAndRemoveUntil(context,
-                            AppRouting.home, (Route<dynamic> route) => false);
-                      },
-                      style: ECPButtonStyles.primaryButtonStyle,
-                      buttonHeight: 40.0,
-                      buttonWidth: 200.0,
-                      child: const Text('Home'),
+                  ),
+                  const SizedBox(height: 20.0),
+                  Container(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      children: [
+                        DropdownButton(
+                            value: selectedValue,
+                            onChanged: (String? newValue) {
+                              setState(() {
+                                selectedValue = newValue!;
+                              });
+                            },
+                            items: dropdownItems),
+                        GeneralButton(
+                          onPressed: () {
+                            printNormal(
+                                peripheralCubit.peripheralId, selectedValue);
+                          },
+                          buttonDisabled:
+                              peripheralCubit.state is! PeripheralEnabled,
+                          style: ECPButtonStyles.primaryButtonStyle,
+                          buttonHeight: 40.0,
+                          buttonWidth: 100.0,
+                          child: const Text('Print'),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
+                  ),
+                  const SizedBox(height: 50.0),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        GeneralButton(
+                          onPressed: () {
+                            _disposePeripheral(peripheralCubit.peripheralId);
+                            Navigator.pushNamedAndRemoveUntil(
+                                context,
+                                AppRouting.home,
+                                (Route<dynamic> route) => false);
+                          },
+                          style: ECPButtonStyles.primaryButtonStyle,
+                          buttonHeight: 40.0,
+                          buttonWidth: 200.0,
+                          child: const Text('Home'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
+  }
+
+  _disposePeripheral(String peripheralId) {
+    disablePeripheral(peripheralId);
+    releasePeripheral(peripheralId);
+    closePeripheral(peripheralId);
   }
 }

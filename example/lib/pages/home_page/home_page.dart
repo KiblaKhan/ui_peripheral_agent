@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:ui_peripheral_agent/cubit/peripheral_agent_cubit.dart';
-
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
+import 'package:ui_peripheral_agent_example/app/app_peripherals.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
 
 class HomePage extends StatelessWidget {
@@ -12,8 +11,10 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Inform Cubit to start listening for Peripheral Agent events
-    BlocProvider.of<PeripheralAgentCubit>(context).listenForEvents();
+    // Inform Cubits to start listening for Peripheral Agent events
+    BlocProvider.of<PrinterCubit>(context).listenForEvents();
+    BlocProvider.of<ScannerCubit>(context).listenForEvents();
+
     return SafeArea(
       child: Scaffold(
         body: Center(

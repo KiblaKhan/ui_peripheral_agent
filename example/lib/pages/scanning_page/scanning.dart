@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ui_peripheral_agent/cubit/peripheral_agent_cubit.dart';
+import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
+import 'package:ui_peripheral_agent_example/app/app_peripherals.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
 
-import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
 
 class ScanningPage extends StatefulWidget {
   const ScanningPage({Key? key}) : super(key: key);
@@ -17,134 +20,199 @@ class ScanningPage extends StatefulWidget {
 class _ScanningPageState extends State<ScanningPage> {
   var _scannedItemList = [];
 
-  var _scannerEnabled = false;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-
-    // Request Peripheral Agent to open configured scanner
-    openScanner();
   }
 
-  void closeScanner() async {
-    await UiPeripheralAgent.closeScanner;
+  void openPeripheral(String peripheral) async {
+    await UiPeripheralAgent.openPeripheral(peripheral);
   }
 
-  void enableScanner() async {
-    await UiPeripheralAgent.enableScanner;
+  void closePeripheral(String peripheral) async {
+    await UiPeripheralAgent.closePeripheral(peripheral);
   }
 
-  void disableScanner() async {
-    await UiPeripheralAgent.disableScanner;
+  void claimPeripheral(String peripheral) async {
+    await UiPeripheralAgent.claimPeripheral(peripheral);
   }
 
-  void openScanner() async {
-    await UiPeripheralAgent.openScanner;
+  void releasePeripheral(String peripheral) async {
+    await UiPeripheralAgent.releasePeripheral(peripheral);
+  }
+
+  void enablePeripheral(peripheral) async {
+    await UiPeripheralAgent.enablePeripheral(peripheral);
+  }
+
+  void disablePeripheral(String peripheral) async {
+    await UiPeripheralAgent.disablePeripheral(peripheral);
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          backgroundColor: UiuxColours.appBarColour,
-          centerTitle: true,
-          title: const Text(
-            "Scanning Page",
-          ),
+    var peripheralCubit = BlocProvider.of<ScannerCubit>(context);
+    peripheralCubit.openPeripheral();
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: UiuxColours.appBarColour,
+        centerTitle: true,
+        title: const Text(
+          "Scanning Page",
         ),
-        body: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GeneralButton(
-                    style: ECPButtonStyles.primaryButtonStyle,
-                    buttonHeight: 40.0,
-                    buttonWidth: 100.0,
-                    child: const Text('Enable'),
-                    buttonDisabled: _scannerEnabled,
-                    onPressed: () {
-                      setState(() {
-                        enableScanner();
-                        _scannerEnabled = true;
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 30),
-                  GeneralButton(
-                    style: ECPButtonStyles.primaryButtonStyle,
-                    buttonHeight: 40.0,
-                    buttonWidth: 100.0,
-                    child: const Text('Disable'),
-                    buttonDisabled: !_scannerEnabled,
-                    onPressed: () {
-                      setState(() {
-                        disableScanner();
-                        _scannerEnabled = false;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              BlocConsumer<PeripheralAgentCubit, PeripheralAgentState>(
-                listener: (context, state) {
-                  if (state is PeripheralAgentScannerResult) {
-                    var _detail =
-                        'Symbology: ${state.symbology} Barcode: ${state.barcode}';
-                    _scannedItemList.add(_detail);
-                  }
-                },
-                builder: (context, state) {
-                  return SizedBox(
-                    height: 340.0,
-                    child: _showScrollableList(),
-                  );
-                },
-              ),
-              Expanded(
-                child: Row(
+      ),
+      body: SafeArea(
+        child: BlocConsumer<ScannerCubit, PeripheralState>(
+          listener: (context, state) {
+            if (state is ScannerData) {
+              var _detail =
+                  'Symbology: ${state.symbology} Barcode: ${state.barcode}';
+              _scannedItemList.add(_detail);
+
+              SchedulerBinding.instance!.addPostFrameCallback((_) {
+                _scrollController.animateTo(
+                  _scrollController.position.maxScrollExtent,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                );
+              });
+            }
+          },
+          builder: (context, state) {
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 20),
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GeneralButton(
-                      onPressed: () {
-                        closeScanner();
-                        _scannedItemList = [];
-                        Navigator.pushNamedAndRemoveUntil(context,
-                            AppRouting.home, (Route<dynamic> route) => false);
-                      },
                       style: ECPButtonStyles.primaryButtonStyle,
                       buttonHeight: 40.0,
-                      buttonWidth: 200.0,
-                      child: const Text('Home'),
+                      buttonWidth: 80.0,
+                      child: const Text(
+                        'Claim',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                        ),
+                      ),
+                      buttonDisabled:
+                          peripheralCubit.state is! PeripheralOpened,
+                      onPressed: () {
+                        setState(() {
+                          claimPeripheral(peripheralCubit.peripheralId);
+                        });
+                      },
+                    ),
+                    const SizedBox(width: 5.0),
+                    GeneralButton(
+                      style: ECPButtonStyles.primaryButtonStyle,
+                      buttonHeight: 40.0,
+                      buttonWidth: 80.0,
+                      child: const Text(
+                        'Enable',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                        ),
+                      ),
+                      buttonDisabled:
+                          peripheralCubit.state is! PeripheralClaimed,
+                      onPressed: () {
+                        setState(() {
+                          enablePeripheral(peripheralCubit.peripheralId);
+                        });
+                      },
+                    ),
+                    const SizedBox(width: 5.0),
+                    GeneralButton(
+                      style: ECPButtonStyles.primaryButtonStyle,
+                      buttonHeight: 40.0,
+                      buttonWidth: 80.0,
+                      child: const Text(
+                        'Disable',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                        ),
+                      ),
+                      buttonDisabled:
+                          peripheralCubit.state is! PeripheralEnabled,
+                      onPressed: () {
+                        setState(() {
+                          disablePeripheral(peripheralCubit.peripheralId);
+                        });
+                      },
+                    ),
+                    const SizedBox(width: 5.0),
+                    GeneralButton(
+                      style: ECPButtonStyles.primaryButtonStyle,
+                      buttonHeight: 40.0,
+                      buttonWidth: 80.0,
+                      child: const Text(
+                        'Release',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                        ),
+                      ),
+                      buttonDisabled:
+                          peripheralCubit.state is! PeripheralClaimed,
+                      onPressed: () {
+                        setState(() {
+                          releasePeripheral(peripheralCubit.peripheralId);
+                        });
+                      },
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
+                const SizedBox(height: 20),
+                SizedBox(height: 340.0, child: _showScrollableList()),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      GeneralButton(
+                        onPressed: () {
+                          _disposePeripheral(peripheralCubit.peripheralId);
+                          _scannedItemList = [];
+                          Navigator.pushNamedAndRemoveUntil(context,
+                              AppRouting.home, (Route<dynamic> route) => false);
+                        },
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 200.0,
+                        child: const Text('Home'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
+            );
+          },
         ),
       ),
     );
+  }
+
+  _disposePeripheral(String peripheralId) {
+    disablePeripheral(peripheralId);
+    releasePeripheral(peripheralId);
+    closePeripheral(peripheralId);
   }
 
   Scrollbar _showScrollableList() {
     return Scrollbar(
       thickness: 10,
       isAlwaysShown: true,
+      controller: _scrollController,
       child: ListView.builder(
         //reverse: true,
         scrollDirection: Axis.vertical,
+        controller: _scrollController,
         itemCount: _scannedItemList.length,
         itemBuilder: (BuildContext context, int index) => Card(
           child: SizedBox(

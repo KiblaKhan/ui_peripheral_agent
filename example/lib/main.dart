@@ -1,11 +1,28 @@
-import 'package:flutter/material.dart';
-import 'package:ui_peripheral_agent_example/app/app.dart';
-import 'app/app_bloc_observer.dart';
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:ui_peripheral_agent_example/app/app.dart';
+import 'package:ui_peripheral_agent_example/app/app_config.dart';
+
+import 'app/app_bloc_observer.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const App());
-  Bloc.observer = AppBlocObserver();
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
+
+  var appConfiguration = const AppConfig(
+    appName: 'Example App',
+    peripheralSessionId: 'pa_example',
+    scannerIdentifier: 'INTERNAL_IMAGER1',
+    printerIdentifier: 'PRINTER1',
+    child: App(),
+  );
+
+  BlocOverrides.runZoned(
+    () => runApp(appConfiguration),
+    blocObserver: AppBlocObserver(),
+  );
 }

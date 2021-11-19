@@ -5,7 +5,6 @@ import 'package:ui_peripheral_agent_example/pages/scanning_page/scanning.dart';
 
 import 'app_exceptions.dart';
 
-// coverage:ignore-file
 class AppRouting {
   AppRouting._();
 
