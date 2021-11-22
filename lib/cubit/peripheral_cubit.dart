@@ -38,6 +38,13 @@ class PeripheralCubit extends Cubit<PeripheralState> {
       if (response.peripheralId == peripheralId) {
         _previousState = state;
         switch (response.type) {
+          case 'SESSION':
+            if (response.status == 'OPENED') {
+              emit(SessionOpened());
+            } else if (response.status == 'CLOSED') {
+              emit(SessionClosed());
+            }
+            break;
           case 'PERIPHERAL':
             if (response.status == 'OPENED') {
               emit(PeripheralOpened());

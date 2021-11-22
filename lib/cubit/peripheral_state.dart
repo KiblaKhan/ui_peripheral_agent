@@ -31,3 +31,7 @@ class ScannerData extends PeripheralEvent {
   @override
   List<Object> get props => [symbology, barcode];
 }
+
+class SessionOpened extends PeripheralState {}
+
+class SessionClosed extends PeripheralState {}

@@ -5,6 +5,7 @@
 .pub/
 
 build/
+coverage/
 
 # Mock files
 test/**/*.mocks.dart

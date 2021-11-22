@@ -18,4 +18,10 @@ class PeripheralAgentResponse {
       data: (json['data']).toString(),
     );
   }
+  Map toJson() => {
+        'peripheralId': peripheralId,
+        'type': type,
+        'status': status,
+        'data': data,
+      };
 }

@@ -115,7 +115,13 @@ class UiPeripheralAgentPlugin:
     init {
       handler.registerHandler<SessionOpenResponse> {        
         Log.d("UIPA", "Session Open")
-        var response = UIPeripheralAgentResponse("", "SESSION", "OPEN", "")
+        var response = UIPeripheralAgentResponse("", "SESSION", "OPENED", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<SessionCloseResponse> {        
+        Log.d("UIPA", "Session Closed")
+        var response = UIPeripheralAgentResponse("", "SESSION", "CLOSED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
