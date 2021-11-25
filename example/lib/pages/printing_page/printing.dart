@@ -14,18 +14,17 @@ ECP DEMO\n
 \u001B|1C\u001B|lA
 ==============================================
      Description              P.pc/kg   Amount
-==============================================\n\n
+==============================================
      BAMIGROETEN                          1,45
   3X DRINK LIMOEN                1,39     4,17
      KIP SATE SALADE                      2,89
                          =====================
-\u001B|2C
-TOTAL             €8,51
+\u001B|2CTOTAL             €8,51
 \u001B|1C
                                   CASH   €8,51\n
 4 Articles\n
 15/11/2021 22:35 POS 1
-Order Nr. 12345\n
+Order Nr. 12345
 \u001B|cA
 \u001B|bC
 Thank you for visiting us!
@@ -97,6 +96,12 @@ class _PrintingPageState extends State<PrintingPage> {
 
   void printNormal(String peripheral, String message) async {
     await UiPeripheralAgent.printNormal(peripheral, message);
+  }
+
+  Future<void> disposePeripheral(String peripheral) async {
+    await UiPeripheralAgent.disablePeripheral(peripheral);
+    await UiPeripheralAgent.releasePeripheral(peripheral);
+    await UiPeripheralAgent.closePeripheral(peripheral);
   }
 
   @override
@@ -291,8 +296,9 @@ class _PrintingPageState extends State<PrintingPage> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         GeneralButton(
-                          onPressed: () {
-                            _disposePeripheral(peripheralCubit.peripheralId);
+                          onPressed: () async {
+                            await disposePeripheral(
+                                peripheralCubit.peripheralId);
                             Navigator.pushNamedAndRemoveUntil(
                                 context,
                                 AppRouting.home,
@@ -314,11 +320,5 @@ class _PrintingPageState extends State<PrintingPage> {
         ),
       ),
     );
-  }
-
-  _disposePeripheral(String peripheralId) {
-    disablePeripheral(peripheralId);
-    releasePeripheral(peripheralId);
-    closePeripheral(peripheralId);
   }
 }
