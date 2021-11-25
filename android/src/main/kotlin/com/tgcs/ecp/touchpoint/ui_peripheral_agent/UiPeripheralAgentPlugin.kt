@@ -1,6 +1,5 @@
 package com.tgcs.ecp.touchpoint.ui_peripheral_agent
 
-import android.app.Activity
 import android.app.Service
 import android.content.ComponentName
 import android.content.Intent
@@ -14,7 +13,7 @@ import com.tgcs.ecp.message.MessageType
 import com.tgcs.ecp.message.common.*
 import com.tgcs.ecp.message.printer.PrintNormalRequest
 import com.tgcs.ecp.message.printer.PrinterStatusUpdateEvent
-import com.tgcs.ecp.message.printer.PrinterOutputCompleteResponse
+import com.tgcs.ecp.message.printer.PrinterOutputCompleteEvent
 import com.tgcs.ecp.message.scanner.ScanDataEvent
 import com.tgcs.ecp.message.scanner.ScannerStatusUpdateEvent
 import com.tgcs.ecp.message.session.SessionOpenRequest
@@ -23,8 +22,6 @@ import com.tgcs.ecp.message.session.SessionOpenResponse
 import com.tgcs.ecp.touchpoint.handler.createAndroidMessage
 import com.tgcs.ecp.handler.PeripheralMessageHandler
 
-import io.flutter.embedding.engine.plugins.activity.ActivityAware
-import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -38,8 +35,7 @@ import io.flutter.plugin.common.MethodChannel.Result
 class UiPeripheralAgentPlugin: 
     FlutterPlugin, 
     MethodCallHandler, 
-    EventChannel.StreamHandler, 
-    ActivityAware {
+    EventChannel.StreamHandler {
 
   companion object {
     private const val PERIPHERAL_AGENT_PACKAGE = "com.tgcs.ecp.service"
@@ -61,10 +57,6 @@ class UiPeripheralAgentPlugin:
 
   // Messenger for responses from Peripheral Agent
   private lateinit var serviceResponse: Messenger
-
-  // Handle to Activity
-  private var activity: Activity? = null
-
 
   // Handle requests from the client and route to the Peripheral Agent
   override fun onMethodCall(@NonNull call: MethodCall, @NonNull result: Result) {
@@ -119,12 +111,12 @@ class UiPeripheralAgentPlugin:
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
-      handler.registerHandler<SessionCloseResponse> {        
-        Log.d("UIPA", "Session Closed")
-        var response = UIPeripheralAgentResponse("", "SESSION", "CLOSED", "")
-        val json = gson.toJson(response)
-        responseEventSink?.success(json)
-      }
+      // handler.registerHandler<SessionCloseResponse> {        
+      //   Log.d("UIPA", "Session Closed")
+      //   var response = UIPeripheralAgentResponse("", "SESSION", "CLOSED", "")
+      //   val json = gson.toJson(response)
+      //   responseEventSink?.success(json)
+      // }
 
       handler.registerHandler<PeripheralOpenResponse> {
         Log.d("UIPA", "Peripheral open response received - (peripheralId: " + it.peripheralId + ")")
@@ -170,7 +162,7 @@ class UiPeripheralAgentPlugin:
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }      
-      handler.registerHandler<PrinterOutputCompleteResponse> {
+      handler.registerHandler<PrinterOutputCompleteEvent> {
         Log.d("UIPA", "Printer output complete response received")
         var response = UIPeripheralAgentResponse(it.peripheralId, "PRINTER", "COMPLETE", it.peripheralId)
         val json = gson.toJson(response)
@@ -252,7 +244,6 @@ class UiPeripheralAgentPlugin:
     // Responses sent back to the client
     eventChannel = EventChannel(flutterPluginBinding.binaryMessenger, OUTBOUND_EVENT_CHANNEL)
     eventChannel.setStreamHandler(this)
-    
 
     // Messenger for handling responses from Peripheral Agent
     serviceResponse = Messenger(ServiceResponseHandler())
@@ -263,24 +254,5 @@ class UiPeripheralAgentPlugin:
     Log.d("UIPA", "onDetachedFromEngine")
     methodChannel.setMethodCallHandler(null)
     eventChannel.setStreamHandler(null)
-  }
-
-  // TODO: Manage stream lifecycle
-  override fun onAttachedToActivity(binding: ActivityPluginBinding) {
-    Log.d("UIPA","onAttachedToActivity")
-    this.activity = binding.activity
-  }
-
-  override fun onDetachedFromActivity() {
-    Log.d("UIPA","onDetachedFromActivity")
-    this.activity = null
-  }
-
-  override fun onReattachedToActivityForConfigChanges(@NonNull flutterPluginBinding: ActivityPluginBinding) {
-    Log.d("UIPA","onReattachedToActivityForConfigChanges")
-  }
-
-  override fun onDetachedFromActivityForConfigChanges() {
-    Log.d("UIPA","onDetachedFromActivityForConfigChanges")
   }
 }

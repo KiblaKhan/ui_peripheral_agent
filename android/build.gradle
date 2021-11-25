@@ -22,7 +22,16 @@ buildscript {
 rootProject.allprojects {
     repositories {
         google()
+        mavenLocal()
         mavenCentral()
+        // maven {
+        //     name = "GitHubPackages"
+        //     url = uri("https://maven.pkg.github.com/tgcs-ecp/*/")
+        //     credentials {
+        //         username = "doesnt-matter"
+        //         password = System.getenv("GITHUB_TOKEN")
+        //     }
+        // }
     }
 }
 
@@ -57,9 +66,10 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.12.1")
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.5.2")
-
+        
     // TODO: Update when available in maven repository
-    implementation(files("temp_libs/peripheral-agent-core-jvm-1.0-SNAPSHOT.jar"))
+    implementation(files("temp_libs/peripheral-agent-core-jvm-1.2.0-2021-11-25.jar"))
+    //implementation("com.tgcs.ecp:peripheral-agent-core-jvm:1.2.0-2021-11-25")
 
     compileOnly "androidx.annotation:annotation:$androidx_version"
 }

@@ -8,6 +8,32 @@ import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
 
 List<DropdownMenuItem<String>> get dropdownItems {
+  const receiptData = '''
+\u001B|cA\u001B|4C
+ECP DEMO\n
+\u001B|1C\u001B|lA
+==============================================
+     Description              P.pc/kg   Amount
+==============================================\n\n
+     BAMIGROETEN                          1,45
+  3X DRINK LIMOEN                1,39     4,17
+     KIP SATE SALADE                      2,89
+                         =====================
+\u001B|2C
+TOTAL             €8,51
+\u001B|1C
+                                  CASH   €8,51\n
+4 Articles\n
+15/11/2021 22:35 POS 1
+Order Nr. 12345\n
+\u001B|cA
+\u001B|bC
+Thank you for visiting us!
+\u001B|!bC
+\n
+\u001B|75P
+''';
+
   List<DropdownMenuItem<String>> menuItems = [
     const DropdownMenuItem(
       child: Text("This is printing example 1"),
@@ -15,7 +41,7 @@ List<DropdownMenuItem<String>> get dropdownItems {
     ),
     const DropdownMenuItem(
       child: Text("Receipt Example"),
-      value: "Receipt\r\nDiet Coke .... 1.00\r\nTotal: 1.00",
+      value: receiptData,
     ),
     const DropdownMenuItem(
       child: Text("Flutter Info"),

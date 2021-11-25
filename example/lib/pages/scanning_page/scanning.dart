@@ -51,6 +51,12 @@ class _ScanningPageState extends State<ScanningPage> {
     await UiPeripheralAgent.disablePeripheral(peripheral);
   }
 
+  Future<void> disposePeripheral(String peripheral) async {
+    await UiPeripheralAgent.disablePeripheral(peripheral);
+    await UiPeripheralAgent.releasePeripheral(peripheral);
+    await UiPeripheralAgent.closePeripheral(peripheral);
+  }
+
   @override
   Widget build(BuildContext context) {
     var peripheralCubit = BlocProvider.of<ScannerCubit>(context);
@@ -60,7 +66,7 @@ class _ScanningPageState extends State<ScanningPage> {
         backgroundColor: UiuxColours.appBarColour,
         centerTitle: true,
         title: const Text(
-          "Scanning Page",
+          'Scanning Page',
         ),
       ),
       body: SafeArea(
@@ -175,8 +181,9 @@ class _ScanningPageState extends State<ScanningPage> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       GeneralButton(
-                        onPressed: () {
-                          _disposePeripheral(peripheralCubit.peripheralId);
+                        onPressed: () async {
+                          await disposePeripheral(
+                              peripheralCubit.peripheralId);
                           _scannedItemList = [];
                           Navigator.pushNamedAndRemoveUntil(context,
                               AppRouting.home, (Route<dynamic> route) => false);
@@ -196,12 +203,6 @@ class _ScanningPageState extends State<ScanningPage> {
         ),
       ),
     );
-  }
-
-  _disposePeripheral(String peripheralId) {
-    disablePeripheral(peripheralId);
-    releasePeripheral(peripheralId);
-    closePeripheral(peripheralId);
   }
 
   Scrollbar _showScrollableList() {
