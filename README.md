@@ -1,15 +1,34 @@
 # ui_peripheral_agent
 
-A new flutter plugin project.
+Temporary Notes for Dev-Ops...
 
-## Getting Started
+## Ensure Dart code is formatted according to standards - exit if it doesn't
+      - name: Format
+        working-directory: ./ecp_packages/${{ matrix.plugins }}
+        run: flutter format --set-exit-if-changed lib test
 
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/developing-packages/),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
+## Ensure Dart code contains no errors/warnings
+      - name: Analyze
+        working-directory: ./ecp_packages/${{ matrix.plugins }}
+        run: flutter analyze lib test
 
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run the tests for the main plugin and generate the coverage data
+      - name: Run tests
+        working-directory: ./ecp_packages/${{ matrix.plugins }}
+        run: flutter test --coverage --test-randomize-ordering-seed random 
 
+## Check the coverage data matches expectations of 100% coverage
+
+NOTE: This needs to be disabled for the moment
+
+      - name: Check coverage
+        uses: VeryGoodOpenSource/very_good_coverage@v1.1.1
+        with:
+          path: ./ecp_packages/${{ matrix.plugins }}/coverage/lcov.info
+          
+
+## Building Example App
+
+For now, we just need to ensure the APK is built correctly - doesn't need to be copied anywhere
+
+flutter build apk --debug
