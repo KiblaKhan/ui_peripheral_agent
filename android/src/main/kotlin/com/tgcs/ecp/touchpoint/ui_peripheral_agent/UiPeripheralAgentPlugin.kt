@@ -215,12 +215,13 @@ class UiPeripheralAgentPlugin:
 
     Log.d("UIPA", "Binding to service")
 
-    try {
-      // TODO: Move package to a constant
+    try {     
+      // Messenger for handling responses from Peripheral Agent
+      serviceResponse = Messenger(ServiceResponseHandler())
+
       val intent = Intent(PERIPHERAL_AGENT_INTENT)
       intent.setPackage(PERIPHERAL_AGENT_PACKAGE)
 
-      // TODO: This is temporary - remove once fixed in Peripheral Agent!
       intent.setClassName("com.tgcs.ecp.android", PERIPHERAL_AGENT_INTENT)
 
       // Bind and create the Peripheral Agent service
@@ -244,9 +245,6 @@ class UiPeripheralAgentPlugin:
     // Responses sent back to the client
     eventChannel = EventChannel(flutterPluginBinding.binaryMessenger, OUTBOUND_EVENT_CHANNEL)
     eventChannel.setStreamHandler(this)
-
-    // Messenger for handling responses from Peripheral Agent
-    serviceResponse = Messenger(ServiceResponseHandler())
   }
 
   // No longer attached to Flutter client - clear channels

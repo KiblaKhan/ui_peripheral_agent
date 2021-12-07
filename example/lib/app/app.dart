@@ -14,15 +14,7 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Open a new session with the required peripherals
     var appConfig = AppConfig.of(context);
-    UiPeripheralAgent.openSession(
-      appConfig.peripheralSessionId,
-      [
-        appConfig.printerIdentifier,
-        appConfig.scannerIdentifier,
-      ],
-    );
 
     return MultiBlocProvider(
       providers: [
@@ -32,6 +24,7 @@ class App extends StatelessWidget {
             appConfig.printerIdentifier,
             appConfig.peripheralSessionId,
           ),
+          lazy: false,
         ),
         BlocProvider(
           create: (context) => ScannerCubit(
@@ -39,6 +32,7 @@ class App extends StatelessWidget {
             appConfig.scannerIdentifier,
             appConfig.peripheralSessionId,
           ),
+          lazy: false,
         ),
       ],
       child: MaterialApp(

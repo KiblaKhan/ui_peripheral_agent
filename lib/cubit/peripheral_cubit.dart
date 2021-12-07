@@ -23,7 +23,7 @@ class PeripheralCubit extends Cubit<PeripheralState> {
   PeripheralState _previousState = PeripheralInitial();
   PeripheralState get previousState => _previousState;
 
-  void listenForEvents() async {
+  Future<void> listenForEvents() async {
     if (_listening) {
       return;
     } else {

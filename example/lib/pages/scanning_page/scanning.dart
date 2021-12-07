@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+import 'package:ui_peripheral_agent_example/app/app_config.dart';
 
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
@@ -56,6 +57,8 @@ class _ScanningPageState extends State<ScanningPage> {
     await UiPeripheralAgent.releasePeripheral(peripheral);
     await UiPeripheralAgent.closePeripheral(peripheral);
   }
+
+  Future<void> openSession() async {}
 
   @override
   Widget build(BuildContext context) {
@@ -182,8 +185,7 @@ class _ScanningPageState extends State<ScanningPage> {
                     children: [
                       GeneralButton(
                         onPressed: () async {
-                          await disposePeripheral(
-                              peripheralCubit.peripheralId);
+                          await disposePeripheral(peripheralCubit.peripheralId);
                           _scannedItemList = [];
                           Navigator.pushNamedAndRemoveUntil(context,
                               AppRouting.home, (Route<dynamic> route) => false);
