@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+import 'package:ui_peripheral_agent/cubit/peripheral_agent_cubits.dart';
 import 'package:ui_peripheral_agent_example/app/app_config.dart';
 
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
-import 'package:ui_peripheral_agent_example/app/app_peripherals.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
-
-import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
 
 class ScanningPage extends StatefulWidget {
   const ScanningPage({Key? key}) : super(key: key);
@@ -26,6 +24,7 @@ class _ScanningPageState extends State<ScanningPage> {
   @override
   void initState() {
     super.initState();
+    BlocProvider.of<ScannerCubit>(context).listenForEvents();
   }
 
   void openPeripheral(String peripheral) async {
@@ -58,8 +57,6 @@ class _ScanningPageState extends State<ScanningPage> {
     await UiPeripheralAgent.closePeripheral(peripheral);
   }
 
-  Future<void> openSession() async {}
-
   @override
   Widget build(BuildContext context) {
     var peripheralCubit = BlocProvider.of<ScannerCubit>(context);
@@ -88,6 +85,9 @@ class _ScanningPageState extends State<ScanningPage> {
                 );
               });
             }
+          },
+          listenWhen: (previousState, nextState) {
+            return nextState is ScannerData;
           },
           builder: (context, state) {
             return Column(
@@ -185,6 +185,33 @@ class _ScanningPageState extends State<ScanningPage> {
                     children: [
                       GeneralButton(
                         onPressed: () async {
+                          var appConfig = AppConfig.of(context);
+                          UiPeripheralAgent.openSession(
+                            appConfig.peripheralSessionId,
+                            [
+                              appConfig.printerIdentifier,
+                              appConfig.scannerIdentifier,
+                            ],
+                          );
+                        },
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 100.0,
+                        child: const Text('OpenS'),
+                      ),
+                      const SizedBox(width: 10.0),
+                      GeneralButton(
+                        onPressed: () async {
+                          peripheralCubit.openPeripheral();
+                        },
+                        style: ECPButtonStyles.primaryButtonStyle,
+                        buttonHeight: 40.0,
+                        buttonWidth: 100.0,
+                        child: const Text('OpenP'),
+                      ),
+                      const SizedBox(width: 10.0),
+                      GeneralButton(
+                        onPressed: () async {
                           await disposePeripheral(peripheralCubit.peripheralId);
                           _scannedItemList = [];
                           Navigator.pushNamedAndRemoveUntil(context,
@@ -192,7 +219,7 @@ class _ScanningPageState extends State<ScanningPage> {
                         },
                         style: ECPButtonStyles.primaryButtonStyle,
                         buttonHeight: 40.0,
-                        buttonWidth: 200.0,
+                        buttonWidth: 100.0,
                         child: const Text('Home'),
                       ),
                     ],

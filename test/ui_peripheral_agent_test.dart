@@ -41,7 +41,7 @@ void main() {
   void raiseServiceEvent(
       String peripheralId, String type, String status, String data) async {
     var uiar = PeripheralAgentResponse(
-        peripheralId: peripheralId, type: type, status: status, data: data);
+        peripheralId: peripheralId, responseType: type, status: status, data: data);
     var json = jsonEncode(uiar);
     eventLog.add(json);
     await ServicesBinding.instance!.defaultBinaryMessenger
@@ -59,7 +59,6 @@ void main() {
         methodCallLog.add(methodCall);
 
         var peripheral = methodCall.arguments['peripheral'];
-        var printText = methodCall.arguments['text'];
 
         switch (methodCall.method) {
           case 'openSession':

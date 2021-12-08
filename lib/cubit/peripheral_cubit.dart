@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
 import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
 
@@ -20,9 +21,7 @@ class PeripheralCubit extends Cubit<PeripheralState> {
 
   bool _listening = false;
 
-  PeripheralState _previousState = PeripheralInitial();
-  PeripheralState get previousState => _previousState;
-
+  @mustCallSuper
   Future<void> listenForEvents() async {
     if (_listening) {
       return;
@@ -35,16 +34,20 @@ class PeripheralCubit extends Cubit<PeripheralState> {
       Map<String, dynamic> map;
       map = jsonDecode(event.toString());
       var response = PeripheralAgentResponse.fromJson(map);
-      if (response.peripheralId == peripheralId) {
-        _previousState = state;
-        switch (response.type) {
-          case 'SESSION':
+      if (peripheralId == UiPeripheralAgent.generalPeripheral) {
+        if (response.peripheralId == '_periphagent_') {
+          if (response.responseType == 'QUERY') {
+            emit(PeripheralsAvailable());
+          } else if (response.responseType == 'SESSION') {
             if (response.status == 'OPENED') {
               emit(SessionOpened());
             } else if (response.status == 'CLOSED') {
               emit(SessionClosed());
             }
-            break;
+          }
+        }
+      } else if (response.peripheralId == peripheralId) {
+        switch (response.responseType) {
           case 'PERIPHERAL':
             if (response.status == 'OPENED') {
               emit(PeripheralOpened());
@@ -60,19 +63,15 @@ class PeripheralCubit extends Cubit<PeripheralState> {
               emit(PeripheralClaimed());
             }
             break;
-          case 'PRINTER':
-            break;
-          case 'SCANNER':
-            if (response.status == 'STATUS') {
-            } else if (response.status == 'DATA') {
-              var data = response.data.split(',');
-              emit(ScannerData(data[1], data[0]));
-              emit(_previousState);
-            }
-            break;
         }
       }
     });
+  }
+
+  void openSession(String sessionId, List<String> peripheralList) {
+    if (state is PeripheralInitial) {
+      UiPeripheralAgent.openSession(sessionId, peripheralList);
+    }
   }
 
   void openPeripheral() {

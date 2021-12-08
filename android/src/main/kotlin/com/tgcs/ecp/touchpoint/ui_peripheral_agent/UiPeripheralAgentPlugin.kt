@@ -11,6 +11,8 @@ import androidx.annotation.NonNull
 import com.google.gson.Gson
 import com.tgcs.ecp.message.MessageType
 import com.tgcs.ecp.message.common.*
+import com.tgcs.ecp.message.peripheral.GetPeripheralsRequest
+import com.tgcs.ecp.message.peripheral.GetPeripheralsResponse
 import com.tgcs.ecp.message.printer.PrintNormalRequest
 import com.tgcs.ecp.message.printer.PrinterStatusUpdateEvent
 import com.tgcs.ecp.message.printer.PrinterOutputCompleteEvent
@@ -70,7 +72,7 @@ class UiPeripheralAgentPlugin:
     when (call.method) {
       "openSession" -> serviceRequest.send(SessionOpenRequest(peripheralList!!, sessionId!!).createAndroidMessage())
 
-      "printNormal" -> serviceRequest.send(PrintNormalRequest(peripheral!!, printText!!).createAndroidMessage())
+      "getPeripherals" -> serviceRequest.send(GetPeripheralsRequest().createAndroidMessage())
 
       "enablePeripheral" -> serviceRequest.send(PeripheralEnableRequest(peripheral!!).createAndroidMessage())
       "disablePeripheral" -> serviceRequest.send(PeripheralDisableRequest(peripheral!!).createAndroidMessage())
@@ -81,6 +83,7 @@ class UiPeripheralAgentPlugin:
       "claimPeripheral" -> serviceRequest.send(PeripheralClaimRequest(peripheral!!).createAndroidMessage())
       "releasePeripheral" -> serviceRequest.send(PeripheralReleaseRequest(peripheral!!).createAndroidMessage())
 
+      "printNormal" -> serviceRequest.send(PrintNormalRequest(peripheral!!, printText!!).createAndroidMessage())
       else -> {
         result.error("UIPA", "Unknown Service Request", call.method)
         return
@@ -105,53 +108,55 @@ class UiPeripheralAgentPlugin:
     val handler = PeripheralMessageHandler()
 
     init {
-      handler.registerHandler<SessionOpenResponse> {        
-        Log.d("UIPA", "Session Open")
-        var response = UIPeripheralAgentResponse("", "SESSION", "OPENED", "")
+      handler.registerHandler<GetPeripheralsResponse> { 
+        Log.d("UIPA", "Get peripherals response received")
+        var response = UIPeripheralAgentResponse("_periphagent_", "QUERY", "DETAIL", "TODO")
+        // TODO: Handle proper response
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
-      // handler.registerHandler<SessionCloseResponse> {        
-      //   Log.d("UIPA", "Session Closed")
-      //   var response = UIPeripheralAgentResponse("", "SESSION", "CLOSED", "")
-      //   val json = gson.toJson(response)
-      //   responseEventSink?.success(json)
-      // }
+
+      handler.registerHandler<SessionOpenResponse> {        
+        Log.d("UIPA", "Session Open")
+        var response = UIPeripheralAgentResponse("_periphagent_", "SESSION", "OPENED", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
 
       handler.registerHandler<PeripheralOpenResponse> {
         Log.d("UIPA", "Peripheral open response received - (peripheralId: " + it.peripheralId + ")")
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "OPENED", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "OPENED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
       handler.registerHandler<PeripheralEnableResponse> {
         Log.d("UIPA", "Peripheral enable response received")
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "ENABLED", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "ENABLED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
       handler.registerHandler<PeripheralCloseResponse> {
         Log.d("UIPA", "Peripheral close response received")
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLOSED", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLOSED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
       handler.registerHandler<PeripheralDisableResponse> {
         Log.d("UIPA", "Peripheral disable response received")
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "DISABLED", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "DISABLED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }      
 
       handler.registerHandler<PeripheralClaimResponse> {
         Log.d("UIPA", "Peripheral claim response receied") 
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLAIMED", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLAIMED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
       handler.registerHandler<PeripheralReleaseResponse> {
         Log.d("UIPA", "Peripheral release response receied") 
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "RELEASED", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "RELEASED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
@@ -164,7 +169,7 @@ class UiPeripheralAgentPlugin:
       }      
       handler.registerHandler<PrinterOutputCompleteEvent> {
         Log.d("UIPA", "Printer output complete response received")
-        var response = UIPeripheralAgentResponse(it.peripheralId, "PRINTER", "COMPLETE", it.peripheralId)
+        var response = UIPeripheralAgentResponse(it.peripheralId, "PRINTER", "COMPLETE", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }

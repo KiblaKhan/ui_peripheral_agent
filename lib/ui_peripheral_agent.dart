@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:ui_peripheral_agent/ui_peripheral_agent_exception.dart';
 
 class UiPeripheralAgent {
+  static const String generalPeripheral = '_pa_general_';
+
   static final _uiPeripheralAgent = UiPeripheralAgent._internal();
   factory UiPeripheralAgent() {
     return _uiPeripheralAgent;
@@ -56,6 +58,10 @@ class UiPeripheralAgent {
   void _onError(Object error) async {
     log('Error when communicating with native layer: ${error.toString()}');
     _eventController.sink.add(error.toString());
+  }
+
+  static Future<void> getPeripherals() async {
+    await methodChannel.invokeMethod('getPeripherals');
   }
 
   static Future<void> openSession(

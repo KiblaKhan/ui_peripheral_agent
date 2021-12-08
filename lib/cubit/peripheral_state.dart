@@ -7,6 +7,8 @@ abstract class PeripheralState extends Equatable {
   List<Object> get props => [];
 }
 
+class PeripheralsAvailable extends PeripheralState {}
+
 class PeripheralInitial extends PeripheralState {}
 
 class PeripheralOpened extends PeripheralState {}
@@ -22,15 +24,6 @@ class PeripheralEnabled extends PeripheralState {}
 class PeripheralDisabled extends PeripheralState {}
 
 class PeripheralEvent extends PeripheralState {}
-
-class ScannerData extends PeripheralEvent {
-  ScannerData(this.symbology, this.barcode);
-
-  final String symbology;
-  final String barcode;
-  @override
-  List<Object> get props => [symbology, barcode];
-}
 
 class SessionOpened extends PeripheralState {}
 

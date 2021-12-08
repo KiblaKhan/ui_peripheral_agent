@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
+
 import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
-import 'package:ui_peripheral_agent_example/app/app_peripherals.dart';
+import 'package:ui_peripheral_agent/cubit/peripheral_agent_cubits.dart';
+
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
@@ -68,6 +69,7 @@ class _PrintingPageState extends State<PrintingPage> {
   @override
   void initState() {
     super.initState();
+    BlocProvider.of<PrinterCubit>(context).listenForEvents();
   }
 
   void openPeripheral(String peripheral) async {
@@ -128,7 +130,20 @@ class _PrintingPageState extends State<PrintingPage> {
         body: SafeArea(
           child: BlocConsumer<PrinterCubit, PeripheralState>(
             listener: (context, state) {
-              // TODO: implement listener
+              if (state is PrintNormalComplete) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    duration: Duration(seconds: 5),
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(
+                      'Print Complete',
+                    ),
+                  ),
+                );
+              }
+            },
+            listenWhen: (previousState, nextState) {
+              return nextState is PrintNormalComplete;
             },
             builder: (context, state) {
               return Column(
