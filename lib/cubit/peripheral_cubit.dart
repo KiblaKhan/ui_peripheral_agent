@@ -33,11 +33,13 @@ class PeripheralCubit extends Cubit<PeripheralState> {
     uiPeripheralAgent.responseStream.listen((event) {
       Map<String, dynamic> map;
       map = jsonDecode(event.toString());
+      var previousState = state;
       var response = PeripheralAgentResponse.fromJson(map);
       if (peripheralId == UiPeripheralAgent.generalPeripheral) {
         if (response.peripheralId == '_periphagent_') {
           if (response.responseType == 'QUERY') {
             emit(PeripheralsAvailable());
+            emit(previousState);
           } else if (response.responseType == 'SESSION') {
             if (response.status == 'OPENED') {
               emit(SessionOpened());
