@@ -9,14 +9,12 @@ import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
 part 'peripheral_state.dart';
 
 class PeripheralCubit extends Cubit<PeripheralState> {
-  PeripheralCubit(
-    this.uiPeripheralAgent,
-    this.peripheralId,
-    this.sessionId,
-  ) : super(PeripheralInitial());
+  PeripheralCubit(this.uiPeripheralAgent, this.sessionId,
+      [this.peripheralId = UiPeripheralAgent.generalPeripheral])
+      : super(PeripheralInitial());
 
-  final String peripheralId;
   final String sessionId;
+  final String peripheralId;
   final UiPeripheralAgent uiPeripheralAgent;
 
   bool _listening = false;
@@ -68,12 +66,6 @@ class PeripheralCubit extends Cubit<PeripheralState> {
         }
       }
     });
-  }
-
-  void openSession(String sessionId, List<String> peripheralList) {
-    if (state is PeripheralInitial) {
-      UiPeripheralAgent.openSession(sessionId, peripheralList);
-    }
   }
 
   void openPeripheral() {

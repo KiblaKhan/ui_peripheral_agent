@@ -12,38 +12,56 @@ import 'package:ui_peripheral_agent_example/theme/theme.dart';
 class App extends StatelessWidget {
   const App({Key? key}) : super(key: key);
 
+  Future<void> openSession(AppConfig appConfig) async {
+    await UiPeripheralAgent.openSession(
+      appConfig.peripheralSessionId,
+      [
+        appConfig.printerIdentifier,
+        appConfig.scannerIdentifier,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var appConfig = AppConfig.of(context);
 
+    // Initialise the cubits and start them listening for PA events
+    var paCubit = PeripheralCubit(
+      UiPeripheralAgent(),
+      appConfig.peripheralSessionId,
+    );
+    var printerCubit = PrinterCubit(
+      UiPeripheralAgent(),
+      appConfig.peripheralSessionId,
+      appConfig.printerIdentifier,
+    );
+    var scannerCubit = ScannerCubit(
+      UiPeripheralAgent(),
+      appConfig.peripheralSessionId,
+      appConfig.scannerIdentifier,
+    );
+
+    paCubit.listenForEvents();
+    printerCubit.listenForEvents();
+    scannerCubit.listenForEvents();
+
+    // Open a new session
+    openSession(appConfig);
+
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
+        BlocProvider.value(
           // Session management
-          create: (context) => PeripheralCubit(
-            UiPeripheralAgent(),
-            UiPeripheralAgent.generalPeripheral,
-            appConfig.peripheralSessionId,
-          ),
-          lazy: false,
+          value: paCubit,
         ),
-        BlocProvider(
+        BlocProvider.value(
           // Printing
-          create: (context) => PrinterCubit(
-            UiPeripheralAgent(),
-            appConfig.printerIdentifier,
-            appConfig.peripheralSessionId,
-          ),
-          lazy: false,
+          value: printerCubit,
         ),
-        BlocProvider(
+        BlocProvider.value(
           // Scanning
-          create: (context) => ScannerCubit(
-            UiPeripheralAgent(),
-            appConfig.scannerIdentifier,
-            appConfig.peripheralSessionId,
-          ),
-          lazy: false,
+          value: scannerCubit,
         ),
       ],
       child: MaterialApp(

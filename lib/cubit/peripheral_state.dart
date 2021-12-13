@@ -25,6 +25,8 @@ class PeripheralDisabled extends PeripheralState {}
 
 class PeripheralEvent extends PeripheralState {}
 
-class SessionOpened extends PeripheralState {}
+class SessionState extends PeripheralState {}
 
-class SessionClosed extends PeripheralState {}
+class SessionOpened extends SessionState {}
+
+class SessionClosed extends SessionState {}

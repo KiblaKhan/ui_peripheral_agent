@@ -69,7 +69,6 @@ class _PrintingPageState extends State<PrintingPage> {
   @override
   void initState() {
     super.initState();
-    BlocProvider.of<PrinterCubit>(context).listenForEvents();
   }
 
   void openPeripheral(String peripheral) async {
