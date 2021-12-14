@@ -100,6 +100,7 @@ class UiPeripheralAgent {
       'peripheral': peripheral,
     });
   }
+
   static Future<void> enableSoftScan(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
