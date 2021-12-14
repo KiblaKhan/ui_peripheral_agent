@@ -14,10 +14,14 @@ import com.tgcs.ecp.message.common.*
 import com.tgcs.ecp.message.peripheral.GetPeripheralsRequest
 import com.tgcs.ecp.message.peripheral.GetPeripheralsResponse
 import com.tgcs.ecp.message.printer.PrintNormalRequest
-import com.tgcs.ecp.message.printer.PrinterStatusUpdateEvent
 import com.tgcs.ecp.message.printer.PrinterOutputCompleteEvent
+import com.tgcs.ecp.message.printer.PrinterStatusUpdateEvent
 import com.tgcs.ecp.message.scanner.ScanDataEvent
 import com.tgcs.ecp.message.scanner.ScannerStatusUpdateEvent
+import com.tgcs.ecp.message.scanner.SoftScanDisableRequest
+import com.tgcs.ecp.message.scanner.SoftScanDisableResponse
+import com.tgcs.ecp.message.scanner.SoftScanEnableRequest
+import com.tgcs.ecp.message.scanner.SoftScanEnableResponse
 import com.tgcs.ecp.message.session.SessionOpenRequest
 import com.tgcs.ecp.message.session.SessionOpenResponse
 
@@ -84,6 +88,9 @@ class UiPeripheralAgentPlugin:
       "releasePeripheral" -> serviceRequest.send(PeripheralReleaseRequest(peripheral!!).createAndroidMessage())
 
       "printNormal" -> serviceRequest.send(PrintNormalRequest(peripheral!!, printText!!).createAndroidMessage())
+
+      "enableSoftScan" -> serviceRequest.send(SoftScanEnableRequest(peripheral!!).createAndroidMessage())
+      "disableSoftScan" -> serviceRequest.send(SoftScanDisableRequest(peripheral!!).createAndroidMessage())
       else -> {
         result.error("UIPA", "Unknown Service Request", call.method)
         return
@@ -183,6 +190,18 @@ class UiPeripheralAgentPlugin:
       handler.registerHandler<ScanDataEvent> {
         Log.d("UIPA","Scanned Data - type: " + it.labelType + " data: " + it.data)
         var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "DATA", it.labelType + ',' + it.data)
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<SoftScanDisableResponse> {
+        Log.d("UIPA", "SoftScan disable response receied") 
+        var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "SOFTDISABLE", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<SoftScanEnableResponse> {
+        Log.d("UIPA", "SoftScan enable response receied") 
+        var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "SOFTENABLE", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }

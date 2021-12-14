@@ -92,6 +92,23 @@ class UiPeripheralAgent {
     }
   }
 
+  static Future<void> disableSoftScan(String peripheral) async {
+    if (peripheral.isEmpty) {
+      throw UiPeripheralAgentMissingParameter();
+    }
+    await methodChannel.invokeMethod('disableSoftScan', {
+      'peripheral': peripheral,
+    });
+  }
+  static Future<void> enableSoftScan(String peripheral) async {
+    if (peripheral.isEmpty) {
+      throw UiPeripheralAgentMissingParameter();
+    }
+    await methodChannel.invokeMethod('enableSoftScan', {
+      'peripheral': peripheral,
+    });
+  }
+
   static Future<void> openPeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();

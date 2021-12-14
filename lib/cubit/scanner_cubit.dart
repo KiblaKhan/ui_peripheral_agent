@@ -3,6 +3,10 @@ import 'dart:convert';
 import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
 import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
 
+class SoftScanEnabled extends PeripheralState {}
+
+class SoftScanDisabled extends PeripheralState {}
+
 class ScannerData extends PeripheralEvent {
   ScannerData(this.symbology, this.barcode);
 
@@ -43,6 +47,12 @@ class ScannerCubit extends PeripheralCubit {
             } else if (response.status == 'DATA') {
               var data = response.data.split(',');
               emit(ScannerData(data[1], data[0]));
+              emit(origState);
+            } else if (response.status == 'SOFTENABLE') {
+              emit(SoftScanEnabled());
+              emit(origState);
+            } else if (response.status == 'SOFTDISABLE') {
+              emit(SoftScanDisabled());
               emit(origState);
             }
             break;
