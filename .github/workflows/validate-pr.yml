@@ -1,0 +1,73 @@
+name: Validate pull request
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - '.gitignore'
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
+
+env:
+  flutter_version: '2.5.0'
+  java_version: '12.x'
+  PUB_CACHE: '/opt/hostedtoolcache/pub-cache'
+
+jobs:
+  validate_pr:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Clone repo
+      uses: actions/checkout@v2
+
+    - name: Set up JDK
+      uses: actions/setup-java@v2
+      with:
+        java-version: ${{ env.java_version }}
+        distribution: 'adopt'
+        settings-path: ${{ github.workspace }}
+        cache: gradle
+
+    - name: Cache Flutter Environment
+      uses: actions/cache@v2
+      with:
+        path: /opt/hostedtoolcache/flutter
+        key: ${{ runner.os }}-flutter-env-${{ env.flutter_version }}
+
+    - name: Cache Flutter Dependencies
+      uses: actions/cache@v2
+      with:
+        path: ${{ env.PUB_CACHE }}
+        key: ${{ runner.os }}-flutter-deps-${{ hashFiles('pubspec.lock') }}
+
+    - uses: subosito/flutter-action@v1
+      with:
+        flutter-version: ${{ env.flutter_version }}
+
+    - name: Format
+      run: flutter format --set-exit-if-changed lib test
+
+    - name: Analyze
+      run: flutter analyze lib test
+
+    - name: Run tests
+      run: flutter test --coverage --test-randomize-ordering-seed random
+
+    # - name: Check coverage
+      # uses: VeryGoodOpenSource/very_good_coverage@v1.2.0
+
+    - name: Build example app
+      working-directory: ./example
+      run: flutter build apk --debug
+      env:
+        GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
+
+    - name: Cleanup Gradle Cache
+      if: ${{ always() }}
+      run: |
+        rm -f ~/.gradle/caches/modules-2/modules-2.lock
+        rm -f ~/.gradle/caches/modules-2/gc.properties
