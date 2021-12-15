@@ -46,7 +46,7 @@ class ScannerCubit extends PeripheralCubit {
             if (response.status == 'STATUS') {
             } else if (response.status == 'DATA') {
               var data = response.data.split(',');
-              emit(ScannerData(data[1], data[0]));
+              emit(ScannerData(data[0], data[1]));
               emit(origState);
             } else if (response.status == 'SOFTENABLE') {
               emit(SoftScanEnabled());
