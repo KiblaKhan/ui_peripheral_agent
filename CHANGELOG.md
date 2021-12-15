@@ -1,3 +1,24 @@
-## 0.0.1
+## 1.0.0 (2021-12-15)
 
-* TODO: Describe initial release.
+
+### Features
+
+* **ci:** add pull request validation and release workflows ([#7](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/7)) ([c545a45](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/c545a459a94608b221dc187c7823222b4a181f7e))
+* **fix:** change dispose to future ([53606f4](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/53606f4c6f9b0f08e99fa372c8a13f50a5b438b1))
+* **peripheral agent:** remove boilerplate code and create home page(AB[#1753](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1753), AB[#1754](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1754)) ([#1](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1)) ([95929eb](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/95929ebc76d4333977ec99cad96db8b0bfb970e6))
+* **plugin:** Create new federated plugin (AB[#1752](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1752)) ([6a61394](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/6a613946654d41616becf804c7d6e061f2c6fe02))
+* **plugin:** minor updates and unit tests ([10d643f](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/10d643f61619f1d7f88f88877bf05c6fa87cf340))
+* **plugin:** peripheral agent integration [AB[#1821](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1821)][AB[#1757](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1757)][AB[#1758](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1758)][AB[#1759](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1759)]  ([#4](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/4)) ([66d923c](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/66d923c484115ae2a0a9d003823dcf3ce94611d7)), closes [ab#1689](https://github.com/tgcs-ecp/ab/issues/1689)
+* **plugin:** support for getperipherals and fixes ([19a3ba2](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/19a3ba206deaebcb60c9447801cce26dbd2f4527))
+* **printing:** initial development of printing page [AB[#1755](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1755)] ([#2](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/2)) ([903747a](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/903747abc22a46b13c606305adab4c680cc69028))
+* **printing:** tidy printing page ([#5](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/5)) ([9328fa8](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/9328fa8eabf7d855b21f0458693ac03a8cb52a75)), closes [AB#1757](https://github.com/tgcs-ecp/AB/issues/1757) [ab#1689](https://github.com/tgcs-ecp/ab/issues/1689)
+* **refactor:** refactoring code to align with api (ab[#1947](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1947)) ([841c2d3](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/841c2d37f06c8e3168e4026949d7030c95fbc110))
+* **scanning:** initial scaning page [AB[#1756](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/1756)] ([#3](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/3)) ([e3e84b1](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/e3e84b1ad43a9ab7ee93387d06786a3f90dd64bb))
+
+
+### Bug Fixes
+
+* **cubit:** disable lazy load of cubits ([876012a](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/876012acf53f2c6343d0d33dcdbc2ae4642876e5))
+* **cubit:** emit previous state after peripheralsAvailable ([f6e14f9](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/f6e14f9d2b286938bef247681e440126b75f6449))
+* **scanning:** symbology/barcode swapped in cubit ([1d20842](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/1d20842206686e078cae772cb913d1f9412644ec))
+
