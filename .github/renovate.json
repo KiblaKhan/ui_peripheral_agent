@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["local>tgcs-ecp/renovate-config"],
+  "packageRules": [
+    {
+      "matchDatasources": ["maven"],
+      "semanticCommitType": "fix",
+      "groupName": "Maven dependencies"
+    }
+  ]
+}
