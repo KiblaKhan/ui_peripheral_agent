@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
 import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
+import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
 
 class PrintNormalComplete extends PeripheralState {}
 
@@ -39,5 +40,9 @@ class PrinterCubit extends PeripheralCubit {
         }
       }
     });
+  }
+
+  void printNormal(String message) {
+    UiPeripheralAgent.printNormal(peripheralId, message);
   }
 }

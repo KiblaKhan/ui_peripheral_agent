@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
 import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
+import 'package:ui_peripheral_agent/ui_peripheral_agent_exception.dart';
 //import 'package:ui_peripheral_agent/ui_peripheral_agent_exception.dart';
 
 void main() {
@@ -211,19 +212,19 @@ void main() {
     //         isEventMatched('someperipheral', 'PERIPHERAL', 'CLAIMED', ''), true);
     //   });
 
-    //   test('releasePeripheral, missing peripheral', () async {
-    //     expect(() => UiPeripheralAgent.releasePeripheral(''),
-    //         throwsA(isA<UiPeripheralAgentMissingParameter>()));
-    //   });
-    //   test('releasePeripheral', () async {
-    //     await (UiPeripheralAgent.releasePeripheral('someperipheral'));
-    //     expect(methodCallLog, <Matcher>[
-    //       isMethodCall('releasePeripheral', arguments: <String, dynamic>{
-    //         'peripheral': 'someperipheral',
-    //       })
-    //     ]);
-    //     expect(
-    //         isEventMatched('someperipheral', 'PERIPHERAL', 'RELEASED', ''), true);
-    //   });
+    test('releasePeripheral, missing peripheral', () async {
+      expect(() => UiPeripheralAgent.releasePeripheral(''),
+          throwsA(isA<UiPeripheralAgentMissingParameter>()));
+    });
+    // test('releasePeripheral', () async {
+    //   await (UiPeripheralAgent.releasePeripheral('someperipheral'));
+    //   expect(methodCallLog, <Matcher>[
+    //     isMethodCall('releasePeripheral', arguments: <String, dynamic>{
+    //       'peripheral': 'someperipheral',
+    //     })
+    //   ]);
+    //   expect(
+    //       isEventMatched('someperipheral', 'PERIPHERAL', 'RELEASED', ''), true);
+    // });
   });
 }

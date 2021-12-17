@@ -48,6 +48,9 @@ jobs:
       with:
         flutter-version: ${{ env.flutter_version }}
 
+    - name: Install dependencies with pub get
+      run: flutter pub get
+
     - name: Format
       run: flutter format --set-exit-if-changed lib test
 
