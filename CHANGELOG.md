@@ -1,3 +1,10 @@
+### [1.0.2](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.0.1...1.0.2) (2021-12-17)
+
+
+### Bug Fixes
+
+* **unit_tests:** Unit tests re-introduced ([#9](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/9)) ([4bb751a](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/4bb751ac6307ac49ef0aa27f6ed33cac405b9d00))
+
 ### [1.0.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.0.0...1.0.1) (2021-12-17)
 
 
