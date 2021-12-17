@@ -1,4 +1,4 @@
-## 1.0.0 (2021-12-15)
+### [1.0.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.0.0...1.0.1) (2021-12-17)
 
 
 ### Features
@@ -20,5 +20,6 @@
 
 * **cubit:** disable lazy load of cubits ([876012a](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/876012acf53f2c6343d0d33dcdbc2ae4642876e5))
 * **cubit:** emit previous state after peripheralsAvailable ([f6e14f9](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/f6e14f9d2b286938bef247681e440126b75f6449))
+* **cubits:** Updated cubits to ease testing ([#8](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/8)) ([75ff965](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/75ff965a909003e6063d8a5571e89ec59af0f247))
 * **scanning:** symbology/barcode swapped in cubit ([1d20842](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/1d20842206686e078cae772cb913d1f9412644ec))
 
