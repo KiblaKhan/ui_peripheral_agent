@@ -8,6 +8,7 @@ import android.os.*
 import android.util.Log
 import androidx.annotation.NonNull
 
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.google.gson.Gson
 import com.tgcs.ecp.message.MessageType
 import com.tgcs.ecp.message.common.*
@@ -68,6 +69,8 @@ class UiPeripheralAgentPlugin:
   override fun onMethodCall(@NonNull call: MethodCall, @NonNull result: Result) {
     Log.d("UIPA", "onMethodCall " + call.method)
 
+    val directIOCommand = call.argument<String>("directIOCommand")
+    val directIOParams = call.argument<Map<String,String>>("directIOParams")
     val peripheralList = call.argument<List<String>>("peripheralList")
     val peripheral = call.argument<String>("peripheral")
     val printText = call.argument<String>("text")
@@ -86,11 +89,18 @@ class UiPeripheralAgentPlugin:
 
       "claimPeripheral" -> serviceRequest.send(PeripheralClaimRequest(peripheral!!).createAndroidMessage())
       "releasePeripheral" -> serviceRequest.send(PeripheralReleaseRequest(peripheral!!).createAndroidMessage())
-
+ 
       "printNormal" -> serviceRequest.send(PrintNormalRequest(peripheral!!, printText!!).createAndroidMessage())
 
       "enableSoftScan" -> serviceRequest.send(SoftScanEnableRequest(peripheral!!).createAndroidMessage())
       "disableSoftScan" -> serviceRequest.send(SoftScanDisableRequest(peripheral!!).createAndroidMessage())
+
+      "directIO" -> serviceRequest.send(DirectIORequest(
+          peripheral!!, 
+          directIOCommand!!, 
+          directIOParams!!,
+      ).createAndroidMessage())
+
       else -> {
         result.error("UIPA", "Unknown Service Request", call.method)
         return
@@ -194,14 +204,22 @@ class UiPeripheralAgentPlugin:
         responseEventSink?.success(json)
       }
       handler.registerHandler<SoftScanDisableResponse> {
-        Log.d("UIPA", "SoftScan disable response receied") 
+        Log.d("UIPA", "SoftScan disable response received") 
         var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "SOFTDISABLE", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
       handler.registerHandler<SoftScanEnableResponse> {
-        Log.d("UIPA", "SoftScan enable response receied") 
+        Log.d("UIPA", "SoftScan enable response received") 
         var response = UIPeripheralAgentResponse(it.peripheralId, "SCANNER", "SOFTENABLE", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }      
+
+      handler.registerHandler<DirectIOResponse> {
+        Log.d("UIPA", "DirectIO response received") 
+        val mapper = jacksonObjectMapper()
+        var response = UIPeripheralAgentResponse(it.peripheralId, "DIRECTIO", "DATA", mapper.writeValueAsString(it.result))
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }

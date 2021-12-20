@@ -164,6 +164,15 @@ class UiPeripheralAgent {
     });
   }
 
+  static Future<void> directIO(
+      String peripheral, String command, Map<String, String> params) async {
+    await methodChannel.invokeMethod('directIO', {
+      'peripheral': peripheral,
+      'directIOCommand': command,
+      'directIOParams': params,
+    });
+  }
+
   // Close down all resources
   void dispose() {
     // TODO: Close down

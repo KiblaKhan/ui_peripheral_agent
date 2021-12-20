@@ -63,6 +63,11 @@ class PeripheralCubit extends Cubit<PeripheralState> {
               emit(PeripheralClaimed());
             }
             break;
+          case 'DIRECTIO':
+            if (response.status == 'DATA') {
+              emit(DirectIOResult(response.data));
+            }
+            break;
         }
       }
     });

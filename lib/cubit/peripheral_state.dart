@@ -25,6 +25,15 @@ class PeripheralDisabled extends PeripheralState {}
 
 class PeripheralEvent extends PeripheralState {}
 
+class DirectIOResult extends PeripheralState {
+  const DirectIOResult(this.result);
+
+  final String result;
+
+  @override
+  List<Object> get props => [result];
+}
+
 class SessionState extends PeripheralState {}
 
 class SessionOpened extends SessionState {}
