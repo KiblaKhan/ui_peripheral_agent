@@ -1,3 +1,10 @@
+## [1.1.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.0.2...1.1.0) (2021-12-20)
+
+
+### Features
+
+* **fake:** Updated to support DirectIO ([#10](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/10)) ([fc0639b](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/fc0639ba46a8b3c8bc3ef611ef43faa47a32a920))
+
 ### [1.0.2](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.0.1...1.0.2) (2021-12-17)
 
 
