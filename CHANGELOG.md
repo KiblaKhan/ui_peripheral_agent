@@ -1,3 +1,10 @@
+### [1.1.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.1.0...1.1.1) (2021-12-21)
+
+
+### Bug Fixes
+
+* **session:** Prevent multiple sessions from opening ([#11](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/11)) ([b91e70a](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/b91e70a9d7d798412d4d54b96d6f0150e7a86ed2))
+
 ## [1.1.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.0.2...1.1.0) (2021-12-20)
 
 
