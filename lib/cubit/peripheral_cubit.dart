@@ -19,6 +19,8 @@ class PeripheralCubit extends Cubit<PeripheralState> {
 
   bool _listening = false;
 
+  bool _sessionActive = false;
+
   @mustCallSuper
   Future<void> listenForEvents() async {
     if (_listening) {
@@ -40,8 +42,10 @@ class PeripheralCubit extends Cubit<PeripheralState> {
             emit(previousState);
           } else if (response.responseType == 'SESSION') {
             if (response.status == 'OPENED') {
+              _sessionActive = true;
               emit(SessionOpened());
             } else if (response.status == 'CLOSED') {
+              _sessionActive = false;
               emit(SessionClosed());
             }
           }
@@ -78,7 +82,9 @@ class PeripheralCubit extends Cubit<PeripheralState> {
   }
 
   void openSession(String sessionId, List<String> peripheralList) {
-    UiPeripheralAgent.openSession(sessionId, peripheralList);
+    if (_sessionActive == false) {
+      UiPeripheralAgent.openSession(sessionId, peripheralList);
+    }
   }
 
   void openPeripheral() {
