@@ -1,3 +1,10 @@
+### [1.1.2](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.1.1...1.1.2) (2021-12-22)
+
+
+### Bug Fixes
+
+* **plugin:** No longer uses a singleton ([#12](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/12)) ([3e03ad4](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/3e03ad46879f8f909cd295a306b0d697f5cae33f))
+
 ### [1.1.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.1.0...1.1.1) (2021-12-21)
 
 
