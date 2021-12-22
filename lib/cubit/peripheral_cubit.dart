@@ -78,46 +78,54 @@ class PeripheralCubit extends Cubit<PeripheralState> {
   }
 
   void getPeripherals() {
-    UiPeripheralAgent.getPeripherals();
+    uiPeripheralAgent.getPeripherals();
   }
 
   void openSession(String sessionId, List<String> peripheralList) {
     if (_sessionActive == false) {
-      UiPeripheralAgent.openSession(sessionId, peripheralList);
+      uiPeripheralAgent.openSession(sessionId, peripheralList);
     }
   }
 
   void openPeripheral() {
     if (state is PeripheralInitial || state is PeripheralClosed) {
-      UiPeripheralAgent.openPeripheral(peripheralId);
+      uiPeripheralAgent.openPeripheral(peripheralId);
     }
   }
 
   void claimPeripheral() {
     if (state is PeripheralOpened) {
-      UiPeripheralAgent.claimPeripheral(peripheralId);
+      uiPeripheralAgent.claimPeripheral(peripheralId);
     }
   }
 
   void enablePeripheral() {
     if (state is PeripheralClaimed || state is PeripheralDisabled) {
-      UiPeripheralAgent.enablePeripheral(peripheralId);
+      uiPeripheralAgent.enablePeripheral(peripheralId);
     }
   }
 
   void disablePeripheral() {
     if (state is PeripheralEnabled) {
-      UiPeripheralAgent.disablePeripheral(peripheralId);
+      uiPeripheralAgent.disablePeripheral(peripheralId);
     }
   }
 
   void releasePeripheral() {
     if (state is PeripheralClaimed) {
-      UiPeripheralAgent.releasePeripheral(peripheralId);
+      uiPeripheralAgent.releasePeripheral(peripheralId);
     }
   }
 
   void closePeripheral() {
-    UiPeripheralAgent.closePeripheral(peripheralId);
+    uiPeripheralAgent.closePeripheral(peripheralId);
+  }
+
+  void directIO(String command, Map<String, String> params) {
+    uiPeripheralAgent.directIO(peripheralId, command, params);
+  }
+
+  void dispose() {
+    uiPeripheralAgent.dispose(peripheralId);
   }
 }

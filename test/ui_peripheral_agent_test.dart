@@ -13,6 +13,8 @@ void main() {
   // Log of events received
   final eventLog = <String>[];
 
+  UiPeripheralAgent uiPeripheralAgent = UiPeripheralAgent();
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // Add new events to event log from stream subscription
@@ -33,7 +35,7 @@ void main() {
   }
 
   // Immitating stream from native layer
-  StreamSubscription eventSubscription = UiPeripheralAgent.eventChannel
+  StreamSubscription eventSubscription = uiPeripheralAgent.eventChannel
       .receiveBroadcastStream()
       .listen(_updateEventLog);
 
@@ -49,15 +51,15 @@ void main() {
     eventLog.add(json);
     await ServicesBinding.instance!.defaultBinaryMessenger
         .handlePlatformMessage(
-      UiPeripheralAgent.eventChannel.name,
-      UiPeripheralAgent.eventChannel.codec.encodeSuccessEnvelope(json),
+      uiPeripheralAgent.eventChannel.name,
+      uiPeripheralAgent.eventChannel.codec.encodeSuccessEnvelope(json),
       (_) {},
     );
   }
 
   group('$UiPeripheralAgent', () {
     setUp(() {
-      UiPeripheralAgent.methodChannel
+      uiPeripheralAgent.methodChannel
           .setMockMethodCallHandler((MethodCall methodCall) async {
         methodCallLog.add(methodCall);
 
@@ -93,24 +95,24 @@ void main() {
       });
       methodCallLog.clear();
       eventLog.clear();
+      uiPeripheralAgent.initialise();
     });
 
     tearDown(() {
       eventSubscription.cancel();
-      UiPeripheralAgent().dispose();
     });
 
     group('Session Handling:', () {
       test('openSession, missing sessionId', () async {
-        expect(() => UiPeripheralAgent.openSession('', ['1', '2']),
+        expect(() => uiPeripheralAgent.openSession('', ['1', '2']),
             throwsA(isA<UiPeripheralAgentMissingParameter>()));
       });
       test('openSession, missing peripheralList', () async {
-        expect(() => UiPeripheralAgent.openSession('1234', []),
+        expect(() => uiPeripheralAgent.openSession('1234', []),
             throwsA(isA<UiPeripheralAgentMissingParameter>()));
       });
       test('openSession, valid', () async {
-        await (UiPeripheralAgent.openSession('1234', ['1', '2']));
+        await (uiPeripheralAgent.openSession('1234', ['1', '2']));
         expect(methodCallLog, <Matcher>[
           isMethodCall('openSession', arguments: <String, dynamic>{
             'sessionId': '1234',
@@ -123,12 +125,12 @@ void main() {
 
     group('Printing: ', () {
       test('printNormal, missing peripheral', () async {
-        expect(() => UiPeripheralAgent.printNormal('', 'helloworld'),
+        expect(() => uiPeripheralAgent.printNormal('', 'helloworld'),
             throwsA(isA<UiPeripheralAgentMissingParameter>()));
       });
 
       test('printNormal', () async {
-        await (UiPeripheralAgent.printNormal('printer1', 'helloworld'));
+        await (uiPeripheralAgent.printNormal('printer1', 'helloworld'));
         expect(methodCallLog, <Matcher>[
           isMethodCall('printNormal', arguments: <String, dynamic>{
             'peripheral': 'printer1',
@@ -140,11 +142,11 @@ void main() {
 
     group('Peripheral Enablement: ', () {
       test('enablePeripheral, missing peripheral', () async {
-        expect(() => UiPeripheralAgent.enablePeripheral(''),
+        expect(() => uiPeripheralAgent.enablePeripheral(''),
             throwsA(isA<UiPeripheralAgentMissingParameter>()));
       });
       test('enablePeripheral', () async {
-        await (UiPeripheralAgent.enablePeripheral('someperipheral'));
+        await (uiPeripheralAgent.enablePeripheral('someperipheral'));
         expect(methodCallLog, <Matcher>[
           isMethodCall('enablePeripheral', arguments: <String, dynamic>{
             'peripheral': 'someperipheral',
@@ -154,11 +156,11 @@ void main() {
             true);
       });
       test('disablePeripheral, missing peripheral', () async {
-        expect(() => UiPeripheralAgent.disablePeripheral(''),
+        expect(() => uiPeripheralAgent.disablePeripheral(''),
             throwsA(isA<UiPeripheralAgentMissingParameter>()));
       });
       test('disablePeripheral', () async {
-        await (UiPeripheralAgent.disablePeripheral('someperipheral'));
+        await (uiPeripheralAgent.disablePeripheral('someperipheral'));
         expect(methodCallLog, <Matcher>[
           isMethodCall('disablePeripheral', arguments: <String, dynamic>{
             'peripheral': 'someperipheral',
@@ -169,11 +171,11 @@ void main() {
       });
     });
     test('openPeripheral, missing peripheral', () async {
-      expect(() => UiPeripheralAgent.openPeripheral(''),
+      expect(() => uiPeripheralAgent.openPeripheral(''),
           throwsA(isA<UiPeripheralAgentMissingParameter>()));
     });
     test('openPeripheral', () async {
-      await (UiPeripheralAgent.openPeripheral('peripheral1234'));
+      await (uiPeripheralAgent.openPeripheral('peripheral1234'));
       expect(methodCallLog, <Matcher>[
         isMethodCall('openPeripheral', arguments: <String, dynamic>{
           'peripheral': 'peripheral1234',
@@ -183,11 +185,11 @@ void main() {
           isEventMatched('peripheral1234', 'PERIPHERAL', 'OPENED', ''), true);
     });
     test('closePeripheral, missing peripheral', () async {
-      expect(() => UiPeripheralAgent.closePeripheral(''),
+      expect(() => uiPeripheralAgent.closePeripheral(''),
           throwsA(isA<UiPeripheralAgentMissingParameter>()));
     });
     test('closePeripheral', () async {
-      await (UiPeripheralAgent.closePeripheral('someperipheral'));
+      await (uiPeripheralAgent.closePeripheral('someperipheral'));
       expect(methodCallLog, <Matcher>[
         isMethodCall('closePeripheral', arguments: <String, dynamic>{
           'peripheral': 'someperipheral',
@@ -197,11 +199,11 @@ void main() {
           isEventMatched('someperipheral', 'PERIPHERAL', 'CLOSED', ''), true);
     });
     test('claimPeripheral, missing peripheral', () async {
-      expect(() => UiPeripheralAgent.claimPeripheral(''),
+      expect(() => uiPeripheralAgent.claimPeripheral(''),
           throwsA(isA<UiPeripheralAgentMissingParameter>()));
     });
     test('claimPeripheral', () async {
-      await (UiPeripheralAgent.claimPeripheral('someperipheral'));
+      await (uiPeripheralAgent.claimPeripheral('someperipheral'));
       expect(methodCallLog, <Matcher>[
         isMethodCall('claimPeripheral', arguments: <String, dynamic>{
           'peripheral': 'someperipheral',
@@ -212,11 +214,11 @@ void main() {
     });
 
     test('releasePeripheral, missing peripheral', () async {
-      expect(() => UiPeripheralAgent.releasePeripheral(''),
+      expect(() => uiPeripheralAgent.releasePeripheral(''),
           throwsA(isA<UiPeripheralAgentMissingParameter>()));
     });
     test('releasePeripheral', () async {
-      await (UiPeripheralAgent.releasePeripheral('someperipheral'));
+      await (uiPeripheralAgent.releasePeripheral('someperipheral'));
       expect(methodCallLog, <Matcher>[
         isMethodCall('releasePeripheral', arguments: <String, dynamic>{
           'peripheral': 'someperipheral',

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:ui_peripheral_agent/cubit/peripheral_cubit.dart';
 import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
-import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
 
 class SoftScanEnabled extends PeripheralState {}
 
@@ -63,10 +62,10 @@ class ScannerCubit extends PeripheralCubit {
   }
 
   void disableSoftScan() {
-    UiPeripheralAgent.disableSoftScan(peripheralId);
+    uiPeripheralAgent.disableSoftScan(peripheralId);
   }
 
   void enableSoftScan() {
-    UiPeripheralAgent.enableSoftScan(peripheralId);
+    uiPeripheralAgent.enableSoftScan(peripheralId);
   }
 }

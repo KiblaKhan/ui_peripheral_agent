@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
 import 'package:ui_peripheral_agent/cubit/peripheral_agent_cubits.dart';
-
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
@@ -71,44 +68,10 @@ class _PrintingPageState extends State<PrintingPage> {
     super.initState();
   }
 
-  void openPeripheral(String peripheral) async {
-    await UiPeripheralAgent.openPeripheral(peripheral);
-  }
-
-  void closePeripheral(String peripheral) async {
-    await UiPeripheralAgent.closePeripheral(peripheral);
-  }
-
-  void claimPeripheral(String peripheral) async {
-    await UiPeripheralAgent.claimPeripheral(peripheral);
-  }
-
-  void releasePeripheral(String peripheral) async {
-    await UiPeripheralAgent.releasePeripheral(peripheral);
-  }
-
-  void enablePeripheral(peripheral) async {
-    await UiPeripheralAgent.enablePeripheral(peripheral);
-  }
-
-  void disablePeripheral(String peripheral) async {
-    await UiPeripheralAgent.disablePeripheral(peripheral);
-  }
-
-  void printNormal(String peripheral, String message) async {
-    await UiPeripheralAgent.printNormal(peripheral, message);
-  }
-
-  Future<void> disposePeripheral(String peripheral) async {
-    await UiPeripheralAgent.disablePeripheral(peripheral);
-    await UiPeripheralAgent.releasePeripheral(peripheral);
-    await UiPeripheralAgent.closePeripheral(peripheral);
-  }
-
   @override
   Widget build(BuildContext context) {
-    var peripheralCubit = BlocProvider.of<PrinterCubit>(context);
-    peripheralCubit.openPeripheral();
+    var printerCubit = BlocProvider.of<PrinterCubit>(context);
+    printerCubit.openPeripheral();
     return GestureDetector(
       onTap: () {
         FocusScopeNode currentFocus = FocusScope.of(context);
@@ -163,11 +126,10 @@ class _PrintingPageState extends State<PrintingPage> {
                             fontSize: 12.0,
                           ),
                         ),
-                        buttonDisabled:
-                            peripheralCubit.state is! PeripheralOpened,
+                        buttonDisabled: printerCubit.state is! PeripheralOpened,
                         onPressed: () {
                           setState(() {
-                            claimPeripheral(peripheralCubit.peripheralId);
+                            printerCubit.claimPeripheral();
                           });
                         },
                       ),
@@ -183,10 +145,10 @@ class _PrintingPageState extends State<PrintingPage> {
                           ),
                         ),
                         buttonDisabled:
-                            peripheralCubit.state is! PeripheralClaimed,
+                            printerCubit.state is! PeripheralClaimed,
                         onPressed: () {
                           setState(() {
-                            enablePeripheral(peripheralCubit.peripheralId);
+                            printerCubit.enablePeripheral();
                           });
                         },
                       ),
@@ -202,10 +164,10 @@ class _PrintingPageState extends State<PrintingPage> {
                           ),
                         ),
                         buttonDisabled:
-                            peripheralCubit.state is! PeripheralEnabled,
+                            printerCubit.state is! PeripheralEnabled,
                         onPressed: () {
                           setState(() {
-                            disablePeripheral(peripheralCubit.peripheralId);
+                            printerCubit.disablePeripheral();
                           });
                         },
                       ),
@@ -221,10 +183,10 @@ class _PrintingPageState extends State<PrintingPage> {
                           ),
                         ),
                         buttonDisabled:
-                            peripheralCubit.state is! PeripheralClaimed,
+                            printerCubit.state is! PeripheralClaimed,
                         onPressed: () {
                           setState(() {
-                            releasePeripheral(peripheralCubit.peripheralId);
+                            printerCubit.releasePeripheral();
                           });
                         },
                       ),
@@ -262,11 +224,10 @@ class _PrintingPageState extends State<PrintingPage> {
                         ),
                         GeneralButton(
                           onPressed: () {
-                            printNormal(
-                                peripheralCubit.peripheralId, fieldValue);
+                            printerCubit.printNormal(fieldValue);
                           },
                           buttonDisabled:
-                              peripheralCubit.state is! PeripheralEnabled,
+                              printerCubit.state is! PeripheralEnabled,
                           style: ECPButtonStyles.primaryButtonStyle,
                           buttonHeight: 40.0,
                           buttonWidth: 100.0,
@@ -290,11 +251,10 @@ class _PrintingPageState extends State<PrintingPage> {
                             items: dropdownItems),
                         GeneralButton(
                           onPressed: () {
-                            printNormal(
-                                peripheralCubit.peripheralId, selectedValue);
+                            printerCubit.printNormal(selectedValue);
                           },
                           buttonDisabled:
-                              peripheralCubit.state is! PeripheralEnabled,
+                              printerCubit.state is! PeripheralEnabled,
                           style: ECPButtonStyles.primaryButtonStyle,
                           buttonHeight: 40.0,
                           buttonWidth: 100.0,
@@ -311,8 +271,7 @@ class _PrintingPageState extends State<PrintingPage> {
                       children: [
                         GeneralButton(
                           onPressed: () async {
-                            await disposePeripheral(
-                                peripheralCubit.peripheralId);
+                            printerCubit.dispose();
                             Navigator.pushNamedAndRemoveUntil(
                                 context,
                                 AppRouting.home,

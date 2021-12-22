@@ -16,7 +16,7 @@ void main() {
   var appConfiguration = const AppConfig(
     appName: 'Example App',
     peripheralSessionId: 'pa_example',
-    scannerIdentifier: 'INTERNAL_IMAGER1',
+    scannerIdentifier: 'INTERNAL_IMAGER1',    
     printerIdentifier: 'PRINTER1',
     child: App(),
   );

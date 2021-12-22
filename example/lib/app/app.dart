@@ -12,8 +12,9 @@ import 'package:ui_peripheral_agent_example/theme/theme.dart';
 class App extends StatelessWidget {
   const App({Key? key}) : super(key: key);
 
-  Future<void> openSession(AppConfig appConfig) async {
-    await UiPeripheralAgent.openSession(
+  Future<void> openSession(
+      UiPeripheralAgent peripheralAgent, AppConfig appConfig) async {
+    await peripheralAgent.openSession(
       appConfig.peripheralSessionId,
       [
         appConfig.printerIdentifier,
@@ -26,18 +27,21 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     var appConfig = AppConfig.of(context);
 
+    var peripheralAgent = UiPeripheralAgent();
+    peripheralAgent.initialise();
+
     // Initialise the cubits and start them listening for PA events
     var paCubit = PeripheralCubit(
-      UiPeripheralAgent(),
+      peripheralAgent,
       appConfig.peripheralSessionId,
     );
     var printerCubit = PrinterCubit(
-      UiPeripheralAgent(),
+      peripheralAgent,
       appConfig.peripheralSessionId,
       appConfig.printerIdentifier,
     );
     var scannerCubit = ScannerCubit(
-      UiPeripheralAgent(),
+      peripheralAgent,
       appConfig.peripheralSessionId,
       appConfig.scannerIdentifier,
     );
@@ -47,7 +51,7 @@ class App extends StatelessWidget {
     scannerCubit.listenForEvents();
 
     // Open a new session
-    openSession(appConfig);
+    openSession(peripheralAgent, appConfig);
 
     return MultiBlocProvider(
       providers: [

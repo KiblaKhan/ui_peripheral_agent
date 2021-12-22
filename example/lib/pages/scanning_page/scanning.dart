@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_peripheral_agent/cubit/peripheral_agent_cubits.dart';
-import 'package:ui_peripheral_agent/ui_peripheral_agent.dart';
 import 'package:ui_peripheral_agent_example/app/app_routing.dart';
 import 'package:ui_peripheral_agent_example/common_widgets/general_button.dart';
 import 'package:ui_peripheral_agent_example/theme/theme.dart';
@@ -24,40 +23,17 @@ class _ScanningPageState extends State<ScanningPage> {
     super.initState();
   }
 
-  void openPeripheral(String peripheral) async {
-    await UiPeripheralAgent.openPeripheral(peripheral);
-  }
-
-  void closePeripheral(String peripheral) async {
-    await UiPeripheralAgent.closePeripheral(peripheral);
-  }
-
-  void claimPeripheral(String peripheral) async {
-    await UiPeripheralAgent.claimPeripheral(peripheral);
-  }
-
-  void releasePeripheral(String peripheral) async {
-    await UiPeripheralAgent.releasePeripheral(peripheral);
-  }
-
-  void enablePeripheral(peripheral) async {
-    await UiPeripheralAgent.enablePeripheral(peripheral);
-  }
-
-  void disablePeripheral(String peripheral) async {
-    await UiPeripheralAgent.disablePeripheral(peripheral);
-  }
-
-  Future<void> disposePeripheral(String peripheral) async {
-    await UiPeripheralAgent.disablePeripheral(peripheral);
-    await UiPeripheralAgent.releasePeripheral(peripheral);
-    await UiPeripheralAgent.closePeripheral(peripheral);
+  void performSoftScan(ScannerCubit scannerCubit) async {
+    Map<String, String> data = {'labelType': 'EAN13', 'data': '1234567890123'};
+    scannerCubit.enableSoftScan();
+    scannerCubit.directIO('simulateScanData', data);
+    scannerCubit.disableSoftScan();
   }
 
   @override
   Widget build(BuildContext context) {
-    var peripheralCubit = BlocProvider.of<ScannerCubit>(context);
-    peripheralCubit.openPeripheral();
+    var scannerCubit = BlocProvider.of<ScannerCubit>(context);
+    scannerCubit.openPeripheral();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: UiuxColours.appBarColour,
@@ -106,11 +82,10 @@ class _ScanningPageState extends State<ScanningPage> {
                           fontSize: 12.0,
                         ),
                       ),
-                      buttonDisabled:
-                          peripheralCubit.state is! PeripheralOpened,
+                      buttonDisabled: scannerCubit.state is! PeripheralOpened,
                       onPressed: () {
                         setState(() {
-                          claimPeripheral(peripheralCubit.peripheralId);
+                          scannerCubit.claimPeripheral();
                         });
                       },
                     ),
@@ -125,11 +100,10 @@ class _ScanningPageState extends State<ScanningPage> {
                           fontSize: 12.0,
                         ),
                       ),
-                      buttonDisabled:
-                          peripheralCubit.state is! PeripheralClaimed,
+                      buttonDisabled: scannerCubit.state is! PeripheralClaimed,
                       onPressed: () {
                         setState(() {
-                          enablePeripheral(peripheralCubit.peripheralId);
+                          scannerCubit.enablePeripheral();
                         });
                       },
                     ),
@@ -144,11 +118,10 @@ class _ScanningPageState extends State<ScanningPage> {
                           fontSize: 12.0,
                         ),
                       ),
-                      buttonDisabled:
-                          peripheralCubit.state is! PeripheralEnabled,
+                      buttonDisabled: scannerCubit.state is! PeripheralEnabled,
                       onPressed: () {
                         setState(() {
-                          disablePeripheral(peripheralCubit.peripheralId);
+                          scannerCubit.disablePeripheral();
                         });
                       },
                     ),
@@ -163,11 +136,10 @@ class _ScanningPageState extends State<ScanningPage> {
                           fontSize: 12.0,
                         ),
                       ),
-                      buttonDisabled:
-                          peripheralCubit.state is! PeripheralClaimed,
+                      buttonDisabled: scannerCubit.state is! PeripheralClaimed,
                       onPressed: () {
                         setState(() {
-                          releasePeripheral(peripheralCubit.peripheralId);
+                          scannerCubit.releasePeripheral();
                         });
                       },
                     ),
@@ -182,7 +154,7 @@ class _ScanningPageState extends State<ScanningPage> {
                     children: [
                       GeneralButton(
                         onPressed: () async {
-                          await disposePeripheral(peripheralCubit.peripheralId);
+                          scannerCubit.dispose();
                           _scannedItemList = [];
                           Navigator.pushNamedAndRemoveUntil(context,
                               AppRouting.home, (Route<dynamic> route) => false);

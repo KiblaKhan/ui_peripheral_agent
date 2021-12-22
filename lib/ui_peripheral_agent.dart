@@ -8,11 +8,7 @@ import 'package:ui_peripheral_agent/ui_peripheral_agent_exception.dart';
 class UiPeripheralAgent {
   static const String generalPeripheral = '_pa_general_';
 
-  static final _uiPeripheralAgent = UiPeripheralAgent._internal();
-  factory UiPeripheralAgent() {
-    return _uiPeripheralAgent;
-  }
-  UiPeripheralAgent._internal() {
+  void initialise() {
     log('UIPeripheralAgent initialising');
 
     // Associate stream from native event channel
@@ -33,16 +29,16 @@ class UiPeripheralAgent {
 
   // Build comms channels between Dart and native layer
   @visibleForTesting
-  static const methodChannel = MethodChannel('ui_peripheral_agent');
+  final methodChannel = const MethodChannel('ui_peripheral_agent');
 
   @visibleForTesting
-  static const eventChannel = EventChannel('ui_peripheral_agent/event');
+  final eventChannel = const EventChannel('ui_peripheral_agent/event');
 
   // Controller for PeripheralEvents from native layer
-  static final _eventController = StreamController<String>();
+  final _eventController = StreamController<String>();
 
   // Stream of PeripheralEvents from native layer
-  static late Stream<dynamic> _responseStream;
+  late Stream<dynamic> _responseStream;
 
   // Stream of PeripheralEvents broadcast to client
   late Stream<dynamic> responseStream;
@@ -60,11 +56,11 @@ class UiPeripheralAgent {
     _eventController.sink.add(error.toString());
   }
 
-  static Future<void> getPeripherals() async {
+  Future<void> getPeripherals() async {
     await methodChannel.invokeMethod('getPeripherals');
   }
 
-  static Future<void> openSession(
+  Future<void> openSession(
     String sessionId,
     List<String> peripheralList,
   ) async {
@@ -80,7 +76,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> printNormal(String peripheral, String message) async {
+  Future<void> printNormal(String peripheral, String message) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -92,7 +88,7 @@ class UiPeripheralAgent {
     }
   }
 
-  static Future<void> disableSoftScan(String peripheral) async {
+  Future<void> disableSoftScan(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -101,7 +97,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> enableSoftScan(String peripheral) async {
+  Future<void> enableSoftScan(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -110,7 +106,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> openPeripheral(String peripheral) async {
+  Future<void> openPeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -119,7 +115,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> closePeripheral(String peripheral) async {
+  Future<void> closePeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -128,7 +124,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> claimPeripheral(String peripheral) async {
+  Future<void> claimPeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -137,7 +133,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> releasePeripheral(String peripheral) async {
+  Future<void> releasePeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -146,7 +142,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> enablePeripheral(String peripheral) async {
+  Future<void> enablePeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -155,7 +151,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> disablePeripheral(String peripheral) async {
+  Future<void> disablePeripheral(String peripheral) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
     }
@@ -164,7 +160,7 @@ class UiPeripheralAgent {
     });
   }
 
-  static Future<void> directIO(
+  Future<void> directIO(
       String peripheral, String command, Map<String, String> params) async {
     await methodChannel.invokeMethod('directIO', {
       'peripheral': peripheral,
@@ -174,7 +170,11 @@ class UiPeripheralAgent {
   }
 
   // Close down all resources
-  void dispose() {
-    // TODO: Close down
+  void dispose(String peripheral) {
+    disablePeripheral(peripheral);
+    releasePeripheral(peripheral);
+    closePeripheral(peripheral);
+
+    // TODO: Close down connection to native layer
   }
 }
