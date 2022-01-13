@@ -1,3 +1,10 @@
+## [1.2.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.1.2...1.2.0) (2022-01-13)
+
+
+### Features
+
+* **softpos:** Integrate SoftPos PA support into Flutter plugin (AB[#2396](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/2396)) ([#13](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/13)) ([7d5f223](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/7d5f22304d859c861e457b5c2fb8f10d2a94d121))
+
 ### [1.1.2](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.1.1...1.1.2) (2021-12-22)
 
 
