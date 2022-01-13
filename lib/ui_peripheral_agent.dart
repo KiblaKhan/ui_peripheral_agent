@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_peripheral_agent/model/eft_pay_request.dart';
+import 'package:ui_peripheral_agent/model/eft_refund_request.dart';
+import 'package:ui_peripheral_agent/model/eft_void_request.dart';
 import 'package:ui_peripheral_agent/ui_peripheral_agent_exception.dart';
 
 class UiPeripheralAgent {
@@ -76,6 +79,16 @@ class UiPeripheralAgent {
     });
   }
 
+  Future<void> closeSession(String sessionId) async {
+    if (sessionId.isEmpty) {
+      throw UiPeripheralAgentMissingParameter();
+    }
+    await methodChannel.invokeMethod(
+      'closeSession',
+      {'sessionId': sessionId},
+    );
+  }
+
   Future<void> printNormal(String peripheral, String message) async {
     if (peripheral.isEmpty) {
       throw UiPeripheralAgentMissingParameter();
@@ -86,6 +99,30 @@ class UiPeripheralAgent {
         'text': message,
       });
     }
+  }
+
+  Future<void> payRequest(
+      String peripheral, EFTPayRequest payRequestData) async {
+    await methodChannel.invokeMethod('payRequest', {
+      'peripheral': peripheral,
+      'payRequestData': payRequestData.toJson(),
+    });
+  }
+
+  Future<void> voidRequest(
+      String peripheral, EFTVoidRequest voidRequestData) async {
+    await methodChannel.invokeMethod('voidRequest', {
+      'peripheral': peripheral,
+      'voidRequestData': voidRequestData.toJson(),
+    });
+  }
+
+  Future<void> refundRequest(
+      String peripheral, EFTRefundRequest refundRequestData) async {
+    await methodChannel.invokeMethod('refundRequest', {
+      'peripheral': peripheral,
+      'refundRequestData': refundRequestData.toJson(),
+    });
   }
 
   Future<void> disableSoftScan(String peripheral) async {

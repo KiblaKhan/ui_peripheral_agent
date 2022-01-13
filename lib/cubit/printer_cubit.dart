@@ -6,8 +6,8 @@ import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
 class PrintNormalComplete extends PeripheralState {}
 
 class PrinterCubit extends PeripheralCubit {
-  PrinterCubit(peripheralAgent, peripheralId, sessionId)
-      : super(peripheralAgent, peripheralId, sessionId);
+  PrinterCubit(peripheralAgent, sessionId, peripheralId)
+      : super(peripheralAgent, sessionId, peripheralId);
 
   bool _listening = false;
 

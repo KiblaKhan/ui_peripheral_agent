@@ -18,8 +18,8 @@ class ScannerData extends PeripheralEvent {
 }
 
 class ScannerCubit extends PeripheralCubit {
-  ScannerCubit(peripheralAgent, peripheralId, sessionId)
-      : super(peripheralAgent, peripheralId, sessionId);
+  ScannerCubit(peripheralAgent, sessionId, peripheralId)
+      : super(peripheralAgent, sessionId, peripheralId);
 
   bool _listening = false;
 

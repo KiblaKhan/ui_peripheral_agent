@@ -87,6 +87,12 @@ class PeripheralCubit extends Cubit<PeripheralState> {
     }
   }
 
+  void closeSession(String sessionId) {
+    if (_sessionActive) {
+      uiPeripheralAgent.closeSession(sessionId);
+    }
+  }
+
   void openPeripheral() {
     if (state is PeripheralInitial || state is PeripheralClosed) {
       uiPeripheralAgent.openPeripheral(peripheralId);

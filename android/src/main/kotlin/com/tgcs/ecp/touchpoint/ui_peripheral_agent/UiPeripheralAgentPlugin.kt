@@ -10,21 +10,14 @@ import androidx.annotation.NonNull
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.google.gson.Gson
+import com.tgcs.ecp.common.BigDecimal
 import com.tgcs.ecp.message.MessageType
 import com.tgcs.ecp.message.common.*
-import com.tgcs.ecp.message.peripheral.GetPeripheralsRequest
-import com.tgcs.ecp.message.peripheral.GetPeripheralsResponse
-import com.tgcs.ecp.message.printer.PrintNormalRequest
-import com.tgcs.ecp.message.printer.PrinterOutputCompleteEvent
-import com.tgcs.ecp.message.printer.PrinterStatusUpdateEvent
-import com.tgcs.ecp.message.scanner.ScanDataEvent
-import com.tgcs.ecp.message.scanner.ScannerStatusUpdateEvent
-import com.tgcs.ecp.message.scanner.SoftScanDisableRequest
-import com.tgcs.ecp.message.scanner.SoftScanDisableResponse
-import com.tgcs.ecp.message.scanner.SoftScanEnableRequest
-import com.tgcs.ecp.message.scanner.SoftScanEnableResponse
-import com.tgcs.ecp.message.session.SessionOpenRequest
-import com.tgcs.ecp.message.session.SessionOpenResponse
+import com.tgcs.ecp.message.eft.*
+import com.tgcs.ecp.message.peripheral.*
+import com.tgcs.ecp.message.printer.*
+import com.tgcs.ecp.message.scanner.*
+import com.tgcs.ecp.message.session.*
 
 import com.tgcs.ecp.touchpoint.handler.createAndroidMessage
 import com.tgcs.ecp.handler.PeripheralMessageHandler
@@ -71,13 +64,47 @@ class UiPeripheralAgentPlugin:
 
     val directIOCommand = call.argument<String>("directIOCommand")
     val directIOParams = call.argument<Map<String,String>>("directIOParams")
-    val peripheralList = call.argument<List<String>>("peripheralList")
+
     val peripheral = call.argument<String>("peripheral")
+    val peripheralList = call.argument<List<String>>("peripheralList")
+
     val printText = call.argument<String>("text")
+
     val sessionId = call.argument<String>("sessionId")
+
+    // EFT Payments
+    val payRequestData = call.argument<Map<String, String>>("payRequestData")
+    val refundRequestData = call.argument<Map<String, String>>("refundRequestData")
+    val voidRequestData = call.argument<Map<String, String>>("voidRequestData")
+
+    var _cardEntryMethod = CardEntryMethod.MOBILE
+    if (voidRequestData != null) {
+      if (voidRequestData?.get("cardEntryMethod")!! == "SWIPE") {
+        _cardEntryMethod = CardEntryMethod.SWIPE
+      } else if (voidRequestData?.get("cardEntryMethod")!! == "CHIP") {
+        _cardEntryMethod = CardEntryMethod.CHIP
+      } else if (voidRequestData?.get("cardEntryMethod")!! == "NFC") {
+        _cardEntryMethod = CardEntryMethod.NFC
+      } else if (voidRequestData?.get("cardEntryMethod")!! == "MOBILE") {
+        _cardEntryMethod = CardEntryMethod.MOBILE
+      } 
+    }
+    
+    if (refundRequestData != null) {
+      if (refundRequestData?.get("cardEntryMethod")!! == "SWIPE") {
+        _cardEntryMethod = CardEntryMethod.SWIPE
+      } else if (refundRequestData?.get("cardEntryMethod")!! == "CHIP") {
+        _cardEntryMethod = CardEntryMethod.CHIP
+      } else if (refundRequestData?.get("cardEntryMethod")!! == "NFC") {
+        _cardEntryMethod = CardEntryMethod.NFC
+      } else if (refundRequestData?.get("cardEntryMethod")!! == "MOBILE") {
+        _cardEntryMethod = CardEntryMethod.MOBILE
+      } 
+    }
 
     when (call.method) {
       "openSession" -> serviceRequest.send(SessionOpenRequest(peripheralList!!, sessionId!!).createAndroidMessage())
+      "closeSession" -> serviceRequest.send(SessionCloseRequest(sessionId!!).createAndroidMessage())
 
       "getPeripherals" -> serviceRequest.send(GetPeripheralsRequest().createAndroidMessage())
 
@@ -94,6 +121,53 @@ class UiPeripheralAgentPlugin:
 
       "enableSoftScan" -> serviceRequest.send(SoftScanEnableRequest(peripheral!!).createAndroidMessage())
       "disableSoftScan" -> serviceRequest.send(SoftScanDisableRequest(peripheral!!).createAndroidMessage())
+
+      "payRequest" -> serviceRequest.send(PayRequest(
+          peripheral!!,
+          PayRequestData(
+            nodeId = payRequestData?.get("nodeId")!!,
+            cashierLocale = payRequestData?.get("cashierLocale")!!,
+            customerLocale = payRequestData?.get("customerLocale")!!,
+            transactionNumber = payRequestData?.get("transactionNumber")!!,
+            merchantReference = payRequestData?.get("merchantReference")!!,
+            amount = BigDecimal(payRequestData?.get("amount")!!),
+            currencyCode = payRequestData?.get("currencyCode")!!
+          )
+      ).createAndroidMessage())
+
+      "voidRequest" -> serviceRequest.send(VoidRequest(
+        peripheral!!,
+        VoidRequestData(
+          AuthorizationDetails(
+            cardNumber = voidRequestData?.get("cardNumber")!!,
+            cardEntryMethod = _cardEntryMethod,
+            transactionNumber = voidRequestData?.get("transactionNumber")!!,
+            authorizationCode = voidRequestData?.get("authorizationCode")!!,
+            amountRequested = BigDecimal(voidRequestData?.get("amountRequested")!!),
+            currencyCodeRequested = voidRequestData?.get("currencyCodeRequested")!!,
+            amountAuthorized = BigDecimal(voidRequestData?.get("amountAuthorized")!!),
+            currencyCodeAuthorized = voidRequestData?.get("currencyCodeAuthorized")!!,
+            cardTypeUsed = voidRequestData?.get("cardTypeUsed")!!
+          )
+        )
+      ).createAndroidMessage())
+
+      "refundRequest" -> serviceRequest.send(RefundRequest(
+        peripheral!!,
+        RefundRequestData(
+          AuthorizationDetails(
+            cardNumber = refundRequestData?.get("cardNumber")!!,
+            cardEntryMethod = _cardEntryMethod,
+            transactionNumber = refundRequestData?.get("transactionNumber")!!,
+            authorizationCode = refundRequestData?.get("authorizationCode")!!,
+            amountRequested = BigDecimal(refundRequestData?.get("amountRequested")!!),
+            currencyCodeRequested = refundRequestData?.get("currencyCodeRequested")!!,
+            amountAuthorized = BigDecimal(refundRequestData?.get("amountAuthorized")!!),
+            currencyCodeAuthorized = refundRequestData?.get("currencyCodeAuthorized")!!,
+            cardTypeUsed = refundRequestData?.get("cardTypeUsed")!!
+          )
+        )
+      ).createAndroidMessage())
 
       "directIO" -> serviceRequest.send(DirectIORequest(
           peripheral!!, 
@@ -125,6 +199,29 @@ class UiPeripheralAgentPlugin:
     val handler = PeripheralMessageHandler()
 
     init {
+      handler.registerHandler<ErrorResponse> {
+        Log.d("UIPA", "Error response received")
+        var response = UIPeripheralAgentResponse(
+          it.peripheralId, 
+          "ERROR_RESPONSE", 
+          it.result.resultCode.toString(), 
+          it.result.message.toString()
+        )
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<ErrorEvent> {
+        Log.d("UIPA", "Error event received")
+        var response = UIPeripheralAgentResponse(
+          it.peripheralId, 
+          "ERROR_EVENT", 
+          it.result.resultCode.toString(), 
+          it.result.message.toString()
+        )
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+
       handler.registerHandler<GetPeripheralsResponse> { 
         Log.d("UIPA", "Get peripherals response received")
         var response = UIPeripheralAgentResponse("_periphagent_", "QUERY", "DETAIL", "TODO")
@@ -136,6 +233,13 @@ class UiPeripheralAgentPlugin:
       handler.registerHandler<SessionOpenResponse> {        
         Log.d("UIPA", "Session Open")
         var response = UIPeripheralAgentResponse("_periphagent_", "SESSION", "OPENED", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+
+      handler.registerHandler<SessionCloseResponse> {        
+        Log.d("UIPA", "Session Closed")
+        var response = UIPeripheralAgentResponse("_periphagent_", "SESSION", "CLOSED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
@@ -166,13 +270,13 @@ class UiPeripheralAgentPlugin:
       }      
 
       handler.registerHandler<PeripheralClaimResponse> {
-        Log.d("UIPA", "Peripheral claim response receied") 
+        Log.d("UIPA", "Peripheral claim response received") 
         var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "CLAIMED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }
       handler.registerHandler<PeripheralReleaseResponse> {
-        Log.d("UIPA", "Peripheral release response receied") 
+        Log.d("UIPA", "Peripheral release response received") 
         var response = UIPeripheralAgentResponse(it.peripheralId, "PERIPHERAL", "RELEASED", "")
         val json = gson.toJson(response)
         responseEventSink?.success(json)
@@ -215,6 +319,47 @@ class UiPeripheralAgentPlugin:
         val json = gson.toJson(response)
         responseEventSink?.success(json)
       }      
+
+      handler.registerHandler<PayResponse> {
+        Log.d("UIPA", "EFTPay response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "EFT", "PAY", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<VoidResponse> {
+        Log.d("UIPA", "EFTVoid response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "EFT", "VOID", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<RefundResponse> {
+        Log.d("UIPA", "EFTRefund response received")
+        var response = UIPeripheralAgentResponse(it.peripheralId, "EFT", "REFUND", "")
+        val json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+
+      handler.registerHandler<PayCompleteEvent> {
+        Log.d("UIPA", "EFTPayComplete event received")
+        val mapper = jacksonObjectMapper()
+        var response = UIPeripheralAgentResponse(it.peripheralId, "EFT", "PAY_COMPLETE", mapper.writeValueAsString(it.data.authorizationDetails))
+        var json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<VoidCompleteEvent> {
+        Log.d("UIPA", "EFTVoidComplete event received")
+        val mapper = jacksonObjectMapper()
+        var response = UIPeripheralAgentResponse(it.peripheralId, "EFT", "VOID_COMPLETE", mapper.writeValueAsString(it.data.authorizationDetails))
+        var json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
+      handler.registerHandler<RefundCompleteEvent> {
+        Log.d("UIPA", "EFTRefundComplete event received")
+        val mapper = jacksonObjectMapper()
+        var response = UIPeripheralAgentResponse(it.peripheralId, "EFT", "REFUND_COMPLETE", mapper.writeValueAsString(it.data.authorizationDetails))
+        var json = gson.toJson(response)
+        responseEventSink?.success(json)
+      }
 
       handler.registerHandler<DirectIOResponse> {
         Log.d("UIPA", "DirectIO response received") 
