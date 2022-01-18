@@ -31,6 +31,10 @@ class PeripheralCubit extends Cubit<PeripheralState> {
 
     // Listen to Peripheral Agent response stream
     uiPeripheralAgent.responseStream.listen((event) {
+      // Protect against latent events after Bloc closed
+      if (isClosed) {
+        return;
+      }
       Map<String, dynamic> map;
       map = jsonDecode(event.toString());
       var previousState = state;
@@ -70,7 +74,16 @@ class PeripheralCubit extends Cubit<PeripheralState> {
           case 'DIRECTIO':
             if (response.status == 'DATA') {
               emit(DirectIOResult(response.data));
+              emit(previousState);
             }
+            break;
+          case 'ERROR_RESPONSE':
+            emit(ErrorResponse(response.status, response.data));
+            emit(previousState);
+            break;
+          case 'ERROR_EVENT':
+            emit(ErrorResponse(response.status, response.data));
+            emit(previousState);
             break;
         }
       }

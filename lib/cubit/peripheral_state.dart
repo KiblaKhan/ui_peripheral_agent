@@ -39,3 +39,23 @@ class SessionState extends PeripheralState {}
 class SessionOpened extends SessionState {}
 
 class SessionClosed extends SessionState {}
+
+class ErrorResponse extends PeripheralState {
+  const ErrorResponse(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  List<Object> get props => [code, message];
+}
+
+class ErrorEvent extends PeripheralState {
+  const ErrorEvent(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  List<Object> get props => [code, message];
+}

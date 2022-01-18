@@ -24,6 +24,10 @@ class PrinterCubit extends PeripheralCubit {
 
     // Listen for printer specific responses/events
     uiPeripheralAgent.responseStream.listen((event) {
+      // Protect against latent events after Bloc closed
+      if (isClosed) {
+        return;
+      }
       Map<String, dynamic> map;
       map = jsonDecode(event.toString());
       var response = PeripheralAgentResponse.fromJson(map);

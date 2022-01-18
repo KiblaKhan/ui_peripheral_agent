@@ -205,7 +205,7 @@ class UiPeripheralAgentPlugin:
           it.peripheralId, 
           "ERROR_RESPONSE", 
           it.result.resultCode.toString(), 
-          it.result.message.toString()
+          it.result.message.defaultMessage
         )
         val json = gson.toJson(response)
         responseEventSink?.success(json)
@@ -216,7 +216,7 @@ class UiPeripheralAgentPlugin:
           it.peripheralId, 
           "ERROR_EVENT", 
           it.result.resultCode.toString(), 
-          it.result.message.toString()
+          it.result.message.defaultMessage
         )
         val json = gson.toJson(response)
         responseEventSink?.success(json)
