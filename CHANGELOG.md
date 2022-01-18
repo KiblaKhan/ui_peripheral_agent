@@ -1,3 +1,10 @@
+## [1.3.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.2.0...1.3.0) (2022-01-18)
+
+
+### Features
+
+* **api:** introduce errorresponse/errorevent (ab[#2844](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/2844)) ([#15](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/15)) ([9715e06](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/9715e0628961fa39159427034245240c848ee217))
+
 ## [1.2.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.1.2...1.2.0) (2022-01-13)
 
 
