@@ -1,3 +1,10 @@
+## [1.4.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.3.0...1.4.0) (2022-01-20)
+
+
+### Features
+
+* **payment:** add eft payment example ([#14](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/14)) ([f9022ac](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/f9022aca6b8d727acc5ea6dbefa25357d808b0d3))
+
 ## [1.3.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.2.0...1.3.0) (2022-01-18)
 
 
