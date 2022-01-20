@@ -54,6 +54,22 @@ class HomePage extends StatelessWidget {
                     buttonWidth: 200,
                     child: const Text('Print'),
                   ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  GeneralButton(
+                    buttonDisabled: (state is! SessionOpened),
+                    onPressed: () {
+                      Navigator.popAndPushNamed(
+                        context,
+                        AppRouting.payment,
+                      );
+                    },
+                    style: ECPButtonStyles.primaryButtonStyle,
+                    buttonHeight: 40,
+                    buttonWidth: 200,
+                    child: const Text('EFT Payment'),
+                  ),
                 ],
               ),
             ),

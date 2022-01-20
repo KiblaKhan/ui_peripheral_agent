@@ -19,6 +19,7 @@ class App extends StatelessWidget {
       [
         appConfig.printerIdentifier,
         appConfig.scannerIdentifier,
+        appConfig.eftIdentifier,
       ],
     );
   }
@@ -45,10 +46,16 @@ class App extends StatelessWidget {
       appConfig.peripheralSessionId,
       appConfig.scannerIdentifier,
     );
+    var eftCubit = EFTCubit(
+      peripheralAgent,
+      appConfig.peripheralSessionId,
+      appConfig.eftIdentifier,
+    );
 
     paCubit.listenForEvents();
     printerCubit.listenForEvents();
     scannerCubit.listenForEvents();
+    eftCubit.listenForEvents();
 
     // Open a new session
     openSession(peripheralAgent, appConfig);
@@ -66,6 +73,10 @@ class App extends StatelessWidget {
         BlocProvider.value(
           // Scanning
           value: scannerCubit,
+        ),
+        BlocProvider.value(
+          // Scanning
+          value: eftCubit,
         ),
       ],
       child: MaterialApp(

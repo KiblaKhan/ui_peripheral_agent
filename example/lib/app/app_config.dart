@@ -7,6 +7,7 @@ class AppConfig extends InheritedWidget {
     required this.scannerIdentifier,
     required this.peripheralSessionId,
     required this.printerIdentifier,
+    required this.eftIdentifier,
     required Widget child,
   }) : super(key: key, child: child);
 
@@ -14,6 +15,7 @@ class AppConfig extends InheritedWidget {
   final String scannerIdentifier;
   final String peripheralSessionId;
   final String printerIdentifier;
+  final String eftIdentifier;
 
   static AppConfig of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AppConfig>() as AppConfig;
