@@ -82,7 +82,7 @@ class PeripheralCubit extends Cubit<PeripheralState> {
             emit(previousState);
             break;
           case 'ERROR_EVENT':
-            emit(ErrorResponse(response.status, response.data));
+            emit(ErrorEvent(response.status, response.data));
             emit(previousState);
             break;
         }

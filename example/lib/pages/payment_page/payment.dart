@@ -71,15 +71,23 @@ class _PaymentPageState extends State<PaymentPage> {
       body: SafeArea(
         child: BlocConsumer<EFTCubit, PeripheralState>(
           listener: (context, state) {
+            var _detail = '';
             if (state is PaymentCompleted) {
-              var _detail =
-                  'Card: ${state.authorizationDetail
+              _detail =
+                  'PaymentCompleted(Card: ${state.authorizationDetail
                   .cardNumber}, Transaction: ${state.authorizationDetail
                   .transactionNumber}, Requested: ${state.authorizationDetail
-                  .amountRequested}';
+                  .amountRequested})';
 
               originalAuthorizationDetails = state.authorizationDetail;
-              log('PaymentCompleted($_detail)');
+            } else if (state is ErrorResponse) {
+              _detail = 'ErrorResponse(${state.code}): ${state.message}';
+            } else if (state is ErrorEvent) {
+              _detail = 'ErrorEvent(${state.code}): ${state.message}';
+            }
+
+            if (_detail.isNotEmpty) {
+              log(_detail);
               _paymentList.add(_detail);
 
               SchedulerBinding.instance!.addPostFrameCallback((_) {
@@ -90,9 +98,6 @@ class _PaymentPageState extends State<PaymentPage> {
                 );
               });
             }
-          },
-          listenWhen: (previousState, nextState) {
-            return nextState is PaymentCompleted;
           },
           builder: (context, state) {
             return Column(
@@ -331,6 +336,39 @@ class _PaymentPageState extends State<PaymentPage> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 5.0),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GeneralButton(
+                            onPressed: () {
+                              Map<String, String> data = {};
+                              eftCubit.directIO('failNext', data);
+                            },
+                            buttonDisabled:
+                            eftCubit.state is! PeripheralEnabled,
+                            style: ECPButtonStyles.primaryButtonStyle,
+                            buttonHeight: 40.0,
+                            buttonWidth: 150.0,
+                            child: const Text('ErrorResponse'),
+                          ),
+                          const SizedBox(width: 5.0),
+                          GeneralButton(
+                            onPressed: () {
+                              Map<String, String> data = {};
+                              eftCubit.directIO('failNextComplete', data);
+                            },
+                            buttonDisabled:
+                            eftCubit.state is! PeripheralEnabled,
+                            style: ECPButtonStyles.primaryButtonStyle,
+                            buttonHeight: 40.0,
+                            buttonWidth: 150.0,
+                            child: const Text('ErrorEvent'),
+                          ),
+                        ]
+                      ),
+                      const SizedBox(height: 5.0),
                     ],
                   ),
                 ),
