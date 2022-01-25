@@ -1,3 +1,10 @@
+### [1.4.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.4.0...1.4.1) (2022-01-25)
+
+
+### Bug Fixes
+
+* **payment:** add error to example app ([#16](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/16)) ([32112c8](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/32112c8b16b5da91b209ac1112be7a5752c36075))
+
 ## [1.4.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.3.0...1.4.0) (2022-01-20)
 
 
