@@ -1,3 +1,10 @@
+## [1.5.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.4.1...1.5.0) (2022-01-26)
+
+
+### Features
+
+* **refund:** Updated to reflect refund changes in PA (AB[#2982](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/2982)) ([#17](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/17)) ([47e029b](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/47e029b6dc2cad710e9208f38282d8cef580100f))
+
 ### [1.4.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.4.0...1.4.1) (2022-01-25)
 
 
