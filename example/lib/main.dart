@@ -18,7 +18,7 @@ void main() {
     peripheralSessionId: 'pa_example',
     scannerIdentifier: 'INTERNAL_IMAGER1',
     printerIdentifier: 'PRINTER1',
-    eftIdentifier: 'FAKE_EFT',
+    eftIdentifier: 'FAKE_EFT', // 'EFT_SOFTPOS'
     child: App(),
   );
 

@@ -135,10 +135,19 @@ class UiPeripheralAgentPlugin:
           )
       ).createAndroidMessage())
 
-      "voidRequest" -> serviceRequest.send(VoidRequest(
+      "refundRequest" -> serviceRequest.send(RefundRequest(
         peripheral!!,
-        VoidRequestData(
-          AuthorizationDetails(
+        RefundRequestData(          
+          nodeId = payRequestData?.get("nodeId")!!,
+          cashierLocale = payRequestData?.get("cashierLocale")!!,
+          customerLocale = payRequestData?.get("customerLocale")!!,
+          transactionNumber = payRequestData?.get("transactionNumber")!!,
+          merchantReference = payRequestData?.get("merchantReference")!!,
+          amount = BigDecimal(payRequestData?.get("amount")!!),
+          currencyCode = payRequestData?.get("currencyCode")!!,
+          trainingMode = (payRequestData?.get("trainingMode")!!).toBoolean(),
+          cardTypes = (payRequestData?.get("cardTypes")!!).split(",").toList(),
+          originalAuthorizationDetails = AuthorizationDetails(
             cardNumber = voidRequestData?.get("cardNumber")!!,
             cardEntryMethod = _cardEntryMethod,
             transactionNumber = voidRequestData?.get("transactionNumber")!!,
@@ -152,19 +161,19 @@ class UiPeripheralAgentPlugin:
         )
       ).createAndroidMessage())
 
-      "refundRequest" -> serviceRequest.send(RefundRequest(
+      "voidRequest" -> serviceRequest.send(VoidRequest(
         peripheral!!,
-        RefundRequestData(
+        VoidRequestData(
           AuthorizationDetails(
-            cardNumber = refundRequestData?.get("cardNumber")!!,
+            cardNumber = voidRequestData?.get("cardNumber")!!,
             cardEntryMethod = _cardEntryMethod,
-            transactionNumber = refundRequestData?.get("transactionNumber")!!,
-            authorizationCode = refundRequestData?.get("authorizationCode")!!,
-            amountRequested = BigDecimal(refundRequestData?.get("amountRequested")!!),
-            currencyCodeRequested = refundRequestData?.get("currencyCodeRequested")!!,
-            amountAuthorized = BigDecimal(refundRequestData?.get("amountAuthorized")!!),
-            currencyCodeAuthorized = refundRequestData?.get("currencyCodeAuthorized")!!,
-            cardTypeUsed = refundRequestData?.get("cardTypeUsed")!!
+            transactionNumber = voidRequestData?.get("transactionNumber")!!,
+            authorizationCode = voidRequestData?.get("authorizationCode")!!,
+            amountRequested = BigDecimal(voidRequestData?.get("amountRequested")!!),
+            currencyCodeRequested = voidRequestData?.get("currencyCodeRequested")!!,
+            amountAuthorized = BigDecimal(voidRequestData?.get("amountAuthorized")!!),
+            currencyCodeAuthorized = voidRequestData?.get("currencyCodeAuthorized")!!,
+            cardTypeUsed = voidRequestData?.get("cardTypeUsed")!!
           )
         )
       ).createAndroidMessage())
