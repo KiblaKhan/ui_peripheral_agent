@@ -1,3 +1,10 @@
+## [1.6.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.5.0...1.6.0) (2022-03-21)
+
+
+### Features
+
+* **services:** if error set peripheral to unavailable ([#18](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/18)) ([3a28819](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/3a28819e2aac7c64ce0b10ac9e5cc8eef4973e56))
+
 ## [1.5.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.4.1...1.5.0) (2022-01-26)
 
 
