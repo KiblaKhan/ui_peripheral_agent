@@ -9,6 +9,8 @@ abstract class PeripheralState extends Equatable {
 
 class PeripheralsAvailable extends PeripheralState {}
 
+class PeripheralUnavailable extends PeripheralState {}
+
 class PeripheralInitial extends PeripheralState {}
 
 class PeripheralOpened extends PeripheralState {}
