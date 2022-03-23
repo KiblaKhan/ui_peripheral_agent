@@ -5,6 +5,15 @@ import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
 
 class PrintNormalComplete extends PeripheralState {}
 
+class PrintEvent extends PeripheralEvent {
+  PrintEvent(this.event);
+
+  final String event;
+
+  @override
+  List<Object> get props => [event];
+}
+
 class PrinterCubit extends PeripheralCubit {
   PrinterCubit(peripheralAgent, sessionId, peripheralId)
       : super(peripheralAgent, sessionId, peripheralId);
@@ -37,6 +46,9 @@ class PrinterCubit extends PeripheralCubit {
           case 'PRINTER':
             if (response.status == 'COMPLETE') {
               emit(PrintNormalComplete());
+              emit(origState);
+            } else if (response.status == 'STATUS') {
+              emit(PrintEvent(response.data));
               emit(origState);
             }
             break;
