@@ -39,7 +39,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    compileSdkVersion 30
+    compileSdkVersion 31
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -67,7 +67,7 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.5.2")
     
-    implementation("com.tgcs.ecp:peripheral-agent-core-jvm:1.8.1-2022-01-25")
-    
+    //implementation("com.tgcs.ecp:peripheral-agent-core-jvm:1.8.1-2022-01-25")
+    implementation("com.tgcs.ecp.peripheral.agent:peripheral-agent-api-jvm:1.10.0-2022-04-21")
     compileOnly "androidx.annotation:annotation:$androidx_version"
 }

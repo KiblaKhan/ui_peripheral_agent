@@ -10,14 +10,14 @@ import androidx.annotation.NonNull
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.google.gson.Gson
-import com.tgcs.ecp.common.BigDecimal
-import com.tgcs.ecp.message.MessageType
-import com.tgcs.ecp.message.common.*
-import com.tgcs.ecp.message.eft.*
-import com.tgcs.ecp.message.peripheral.*
-import com.tgcs.ecp.message.printer.*
-import com.tgcs.ecp.message.scanner.*
-import com.tgcs.ecp.message.session.*
+import com.tgcs.ecp.peripheral.agent.api.common.BigDecimal
+import com.tgcs.ecp.peripheral.agent.api.message.MessageType
+import com.tgcs.ecp.peripheral.agent.api.message.common.*
+import com.tgcs.ecp.peripheral.agent.api.message.eft.*
+import com.tgcs.ecp.peripheral.agent.api.message.peripheral.*
+import com.tgcs.ecp.peripheral.agent.api.message.printer.*
+import com.tgcs.ecp.peripheral.agent.api.message.scanner.*
+import com.tgcs.ecp.peripheral.agent.api.message.session.*
 
 import com.tgcs.ecp.touchpoint.handler.createAndroidMessage
 import com.tgcs.ecp.handler.PeripheralMessageHandler

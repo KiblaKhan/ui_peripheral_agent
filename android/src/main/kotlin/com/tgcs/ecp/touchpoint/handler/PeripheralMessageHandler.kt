@@ -4,7 +4,7 @@ import android.os.Bundle
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import com.tgcs.ecp.touchpoint.MessageHeader
-import com.tgcs.ecp.message.Message
+import com.tgcs.ecp.peripheral.agent.api.message.Message
 
 class PeripheralMessageHandler {
     val mapper = jacksonObjectMapper()

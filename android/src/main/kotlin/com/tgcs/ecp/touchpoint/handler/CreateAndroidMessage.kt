@@ -3,9 +3,8 @@ package com.tgcs.ecp.touchpoint.handler
 import android.os.Bundle
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.tgcs.ecp.touchpoint.MessageHeader
-import com.tgcs.ecp.message.MessageType
 
-fun com.tgcs.ecp.message.Message.createAndroidMessage(): android.os.Message {
+fun com.tgcs.ecp.peripheral.agent.api.message.Message.createAndroidMessage(): android.os.Message {
 
     val mapper = jacksonObjectMapper()
     val bundle = Bundle()

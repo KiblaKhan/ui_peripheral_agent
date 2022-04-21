@@ -17,7 +17,7 @@ void main() {
     appName: 'Example App',
     peripheralSessionId: 'pa_example',
     scannerIdentifier: 'INTERNAL_IMAGER1',
-    printerIdentifier: 'PRINTER1',
+    printerIdentifier: 'ZEBRA_PRINTER1',
     eftIdentifier: 'FAKE_EFT', // 'EFT_SOFTPOS'
     child: App(),
   );
