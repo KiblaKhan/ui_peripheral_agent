@@ -1,3 +1,10 @@
+## [1.7.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.6.1...1.7.0) (2022-04-21)
+
+
+### Features
+
+* **api:** updated to support latest pa (ab[#4280](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/4280)) ([#20](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/20)) ([3312c3d](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/3312c3d86fbc78b80e0f9a9321e2e2c715f41209))
+
 ### [1.6.1](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.6.0...1.6.1) (2022-03-23)
 
 
