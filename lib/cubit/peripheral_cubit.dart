@@ -14,7 +14,7 @@ class PeripheralCubit extends Cubit<PeripheralState> {
       : super(PeripheralInitial());
 
   final String sessionId;
-  final String peripheralId;
+  String peripheralId;
   final UiPeripheralAgent uiPeripheralAgent;
 
   bool _listening = false;
@@ -92,6 +92,14 @@ class PeripheralCubit extends Cubit<PeripheralState> {
         }
       }
     });
+  }
+
+  void updatePeripheralId(String newPeripheralId) {
+    if (state is PeripheralInitial || state is PeripheralClosed) {
+      peripheralId = newPeripheralId;
+      emit(PeripheralIdUpdated());
+      emit(state);
+    }
   }
 
   void getPeripherals() {

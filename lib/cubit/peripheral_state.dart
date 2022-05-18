@@ -25,6 +25,8 @@ class PeripheralEnabled extends PeripheralState {}
 
 class PeripheralDisabled extends PeripheralState {}
 
+class PeripheralIdUpdated extends PeripheralState {}
+
 class PeripheralEvent extends PeripheralState {}
 
 class DirectIOResult extends PeripheralState {
