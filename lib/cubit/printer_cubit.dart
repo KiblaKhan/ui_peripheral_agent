@@ -5,6 +5,8 @@ import 'package:ui_peripheral_agent/model/peripheral_agent_response.dart';
 
 class PrintNormalComplete extends PeripheralState {}
 
+class PrintRetry extends PeripheralState {}
+
 class PrintEvent extends PeripheralEvent {
   PrintEvent(this.event);
 
@@ -59,5 +61,9 @@ class PrinterCubit extends PeripheralCubit {
 
   void printNormal(String message) {
     uiPeripheralAgent.printNormal(peripheralId, message);
+  }
+
+  Future<void> setPrintRetryState() async {
+    emit(PrintRetry());
   }
 }
