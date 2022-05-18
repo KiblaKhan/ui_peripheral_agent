@@ -1,3 +1,10 @@
+## [1.8.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.7.0...1.8.0) (2022-05-18)
+
+
+### Features
+
+* **lib:** support for changing peripheral id ([#21](https://github.com/tgcs-ecp/ui_peripheral_agent/issues/21)) ([f8b8b9e](https://github.com/tgcs-ecp/ui_peripheral_agent/commit/f8b8b9e8cb60854e007ad0cfec40d19056b217ee))
+
 ## [1.7.0](https://github.com/tgcs-ecp/ui_peripheral_agent/compare/1.6.1...1.7.0) (2022-04-21)
 
 
