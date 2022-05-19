@@ -63,7 +63,14 @@ class PrinterCubit extends PeripheralCubit {
     uiPeripheralAgent.printNormal(peripheralId, message);
   }
 
-  Future<void> setPrintRetryState() async {
+  void setPrintRetryState() {
     emit(PrintRetry());
+  }
+
+  @override
+  void disablePeripheral() {
+    if (state is PeripheralEnabled || state is PrintRetry) {
+      uiPeripheralAgent.disablePeripheral(peripheralId);
+    }
   }
 }
